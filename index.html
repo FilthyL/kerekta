@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pocket dragon</title>
-<meta name="claude:search" content="A virtual pet game in the style of 1990s keychain pets, starring a pixel art dragon. Hatch an egg, then pet, feed, wash, fly and tuck in the dragon, and take it to six places from a beach to the moon, each day as it grows in real time. Its diet picks one of four breeds, daily wishes earn treasure, and an elder leaves an egg that inherits its wings. Full-screen pixel mountains follow the time of day above a red control panel.">
+<meta name="claude:search" content="A virtual pet game in the style of 1990s keychain pets, starring pixel art dragons. Choose one of eight kinds of egg, from a Chinese lung to a hydra, then pet, feed, wash and fly the dragon as it evolves in real time. Its diet picks its element, a smash game lets its breath wreck a castle, daily wishes earn treasure, and an elder leaves an egg that inherits its wings. Full-screen pixel mountains follow the time of day above a red control panel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A dragon that lives in your pocket. Hatch it, feed it, pet it, and it grows up a little every day.">
 <meta property="og:type" content="website">
@@ -61,6 +61,7 @@ h1{margin:0;font-size:22px;line-height:1.1;overflow:hidden;text-overflow:ellipsi
 dialog{border:0;background:var(--pale);color:var(--ink);padding:22px 20px;width:min(460px,calc(100% - 32px));max-height:86%;overflow:auto;--n:6px;--in:inset 0 0 0 4px #ffc93d}
 dialog[open]{animation:pop .22s steps(4)}
 @keyframes pop{from{transform:translateY(40px) scale(.9);opacity:0}}
+dialog button,dialog input,dialog .bar{--n:3px}
 dialog::backdrop{background:#2a0b22b8}
 h2{font-size:26px;line-height:1.1;margin:0 0 8px}
 p{margin:0 0 12px}
@@ -76,11 +77,12 @@ p{margin:0 0 12px}
 #hoard{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 8px;text-align:center;font-size:14px;line-height:1.25;clear:both}
 .no canvas{filter:brightness(0);opacity:.2}
 .go{background:var(--shell);padding:0 18px;font-size:18px;--in:inset 0 3px #ff8a75,inset 0 -4px var(--deep)}
+.two{margin-top:26px}#eggs canvas{width:140px;max-width:100%;height:auto;margin:0 auto 6px}#book{display:grid;gap:12px}#book div{display:flex;gap:14px;align-items:center}#book canvas{width:105px;height:84px;flex:none;background:#9bd8ea}#book .none canvas{filter:brightness(0);opacity:.25;background:none}#book b,#book i{display:block;font-style:normal;font-size:14px}
 #namer{display:flex;gap:14px;margin:0 3px 16px;clear:both}
 #nm{flex:1;height:44px;font-size:16px;border:0;background:#fff;padding:0 12px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dd{margin:0;font-weight:800}
 #bMute{display:block;margin:0 3px 14px;background:#fff;--in:inset 0 -4px #ffc9cf}
-#pass{margin:0 3px 18px}#fam div{display:flex;gap:12px;align-items:center;margin-bottom:10px}#fam canvas{width:72px;height:72px;flex:none;background:#9bd8ea}
+#pass{margin:0 3px 18px}#fam div{display:flex;gap:12px;align-items:center;margin-bottom:10px}#fam canvas{width:105px;height:84px;flex:none;background:#9bd8ea}
 #reset{background:none;text-decoration:underline;padding:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:520px){#acts{gap:10px}#acts button{font-size:15px}#bars{gap:9px;font-size:13px}#acts canvas{width:36px;height:36px}}
@@ -91,7 +93,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dd{m
 <main id="stage">
   <canvas id="c" role="img" aria-label="Your dragon on its mountain ledge. Stroke it to pet it, or tap the ground to walk it there."></canvas>
   <div id="top">
-    <button id="who" aria-label="Dragon details"><h1 id="name">An egg</h1><span id="sub">Tap it to warm it</span></button>
+    <button id="who"><h1 id="name">An egg</h1><span id="sub">Tap it to warm it</span></button>
     <button id="bToday" class="px">Today</button>
     <button id="bHoard" class="px">Hoard</button>
   </div>
@@ -101,11 +103,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dd{m
   <div id="bars"></div>
   <div id="acts"></div>
 </section>
-<dialog id="dFeed" aria-labelledby="h1"><button class="x">Close</button><h2 id="h1">What's for dinner?</h2><p>Its favourite food while small decides the breed it grows into.</p><div class="list" id="foods"></div></dialog>
-<dialog id="dPlay" aria-labelledby="h6"><button class="x">Close</button><h2 id="h6">Play what?</h2><div class="list"><button id="gFly"><b>Sky dash</b><small>Tap to flap, dodge the rocks, catch gems</small></button><button id="gGuess"><b>Left or right</b><small>Guess which way it will look</small></button></div></dialog>
+<dialog id="dFeed" aria-labelledby="h1"><button class="x">Close</button><h2 id="h1">What's for dinner?</h2><p>Its favourite food while small decides its element.</p><div class="list" id="foods"></div></dialog>
+<dialog id="dEgg" aria-labelledby="h7"><button class="x">Close</button><h2 id="h7">Choose an egg</h2><p>This is what it becomes. What you feed it picks its element.</p><div class="list" id="eggs"></div></dialog>
+<dialog id="dPlay" aria-labelledby="h6"><button class="x">Close</button><h2 id="h6">Play what?</h2><div class="list"><button id="gFly"><b>Sky dash</b><small>Tap to flap, dodge the rocks, catch gems</small></button><button id="gRaze"><b>Smash it</b><small>Hold to use its breath, wreck the lot</small></button><button id="gGuess"><b>Left or right</b><small>Guess which way it will look</small></button></div></dialog>
 <dialog id="dGo" aria-labelledby="h5"><button class="x">Close</button><h2 id="h5">Where to?</h2><p>Something is hidden at every stop, every day.</p><div class="list" id="places"></div></dialog>
 <dialog id="dToday" aria-labelledby="h2"><button class="x">Close</button><h2 id="h2">Today's wishes</h2><p>Grant all three and it brings home a treasure.</p><div id="wishes"></div><p id="streak"></p></dialog>
-<dialog id="dHoard" aria-labelledby="h3"><button class="x">Close</button><h2 id="h3">The hoard</h2><p id="hcount"></p><div id="hoard"></div></dialog>
+<dialog id="dHoard" aria-labelledby="h3"><button class="x">Close</button><h2 id="h3">The hoard</h2><p id="hcount"></p><div id="hoard"></div><h2 class="two">Dragon book</h2><p id="bcount"></p><div id="book"></div></dialog>
 <dialog id="dWho" aria-labelledby="h4"><button class="x">Close</button><h2 id="h4">Your dragon</h2><form id="namer"><input id="nm" maxlength="14" aria-label="Dragon's name" placeholder="Name your dragon" autocomplete="off"><button class="go">Save</button></form><dl id="facts"></dl><div id="pass" hidden><p>It is old enough to pass the flame. It will leave you an egg with its wings and the whole hoard, and take its place in the family.</p><button class="go" id="bPass">Pass the flame</button></div><div id="fam"></div><button id="bMute" class="go">Sound</button><button id="reset">Start over with a new egg</button></dialog>
 <script>
 {
@@ -123,6 +126,9 @@ berry:'....kGk.../..kkGkkk../.kPPGPPPk./kPwPPPPPBk/kPPPPPPPBk/kPPPPPPBBk/.kPPPPB
 play:'k......kkk/kk...kkrrk/krk.krrrrk/krrkrrrrk./krrrrrrk../.kRrrrrrk./.kRRrrrRk./..kRRRRk../...kkkk.../..........',
 wash:'.......kk./..kk..kcck/.kcck.kcck/.kcck..kk./..kk.kkk../....kbbbk./...kbwbbbk/...kbbbbBk/....kbbBk./.....kkk..',
 fire:'....k...../...krk..../...krrk.k./..krrrkkrk/.krrorrrrk/.kroyorrrk/krooyyorrk/krroyyyork/.krrowyok./..kkkkkk..',
+water:'....kk..../...kcck.../..kcwbk.../..kcbbbk../.kcbbbbk../.kcbbbbBk./kcbbbbbBBk/kbbbbbBBBk/.kbbbBBBk./..kkkkkk..',
+frost:'....kk..../.kk.kk.kk./.kckcckck./..kcbbck../kkcbwwbckk/kkcbwwbckk/..kcbbck../.kckcckck./.kk.kk.kk./....kk....',
+magma:'...k..k.../..krkkrk../.krorrork./.kroyyork./kRroyyorRk/kRRroorRRk/kSRRrrRRSk/kSSRRRRSSk/.kSSSSSSk./..kkkkkk..',
 moon:'...kkkk.../..kyyyk.../.kyyyk..../kyyyk...../kyyyk...../kyyyk...kk/kyyyykkkyk/.kyyyyyyk./..kYYYYk../...kkkk...',
 heart:'.kk.kk./krrkrrk/krwrrrk/krrrrrk/.krrrk./..krk../...k...',
 note:'..kkkkk/..kyyyk/..k...k/..k...k/kkk.kkk/kyk.kyk/kkk.kkk',
@@ -160,8 +166,18 @@ const BREED={
  berry:{k:'berry',d:'#7a76ab',b:'#cfd0ee',l:'#ffffff',m:'#5b4a9a',n:'#a894e2',c:'#ffe1ee',e:'#ff5a8c',h:'#ffd36b',f:['#ffffff','#ffc4e4','#a894e2']},
  meat:{k:'meat',d:'#1a1526',b:'#3a3350',l:'#7a6f9c',m:'#7c1533',n:'#d22f45',c:'#c79a4a',e:'#ff4a3a',h:'#e6b84f',f:['#ffd9f0','#ff4f7e','#8a1f6a']},
  stone:{d:'#55586a',b:'#83889a',l:'#b5bac8',m:'#666a7c',n:'#989db0',c:'#a7acbb',e:'#55586a',h:'#b5bac8',f:['#fff','#ccc','#999']}};
-const looks={},look=(f,w)=>looks[f+w]??=!w||!BREED[w]?BREED[f]:f===w?{...BREED[f],h:'#ffd84f'}:{...BREED[f],m:BREED[w].m,n:BREED[w].n};
-const STAGE=[{n:'Hatchling',at:0,s:.66,head:1.6,neck:.3,wing:.5,horn:.4},{n:'Youngling',at:DAY,s:.84,head:1.2,neck:.72,wing:.78,horn:.8},{n:'Dragon',at:4*DAY,s:1,head:1,neck:1,wing:1,horn:1.1},{n:'Elder dragon',at:14*DAY,s:1.06,head:1,neck:1.08,wing:1.04,horn:1.6}];
+const looks={},look=(f,w,b)=>looks[f+w+b]??={...BREED[f],...(f==='wild'?KIND[b]?.w:{}),...(f==='stone'||!w||!BREED[w]?{}:f===w?{h:'#ffd84f'}:{m:BREED[w].m,n:BREED[w].n}),body:b||'west'};
+const KIND={
+ west:{n:'dragon',t:'Classic dragon',x:'Four legs, two great wings'},
+ lung:{n:'lung',t:'Lung',x:'Long as a river. Rides the wind',w:{d:'#14543f',b:'#1f9468',l:'#8fe08a',m:'#b5562a',n:'#f2a541',c:'#ffe9b0',h:'#ffd36b'}},
+ wyvern:{n:'wyvern',t:'Wyvern',x:'Two legs, and a sting',w:{d:'#4a2145',b:'#7f3a78',l:'#d07fc0',m:'#2f4a7a',n:'#5d8fd0',c:'#f3d3e6'}},
+ hydra:{n:'hydra',t:'Hydra',x:'Grows more heads as it ages',w:{d:'#2f4a2a',b:'#5a8038',l:'#b9d35c',m:'#6b2f55',n:'#b0508a',c:'#f1e7a8'}},
+ drake:{n:'drake',t:'Drake',x:'No wings. All muscle',w:{d:'#5c3420',b:'#a05d2c',l:'#e9ab58',m:'#3c5a5a',n:'#5f9a90',c:'#fbe3b4'}},
+ lind:{n:'lindworm',t:'Lindworm',x:'A serpent with two strong arms',w:{d:'#3a3a56',b:'#62628c',l:'#b3b3dc',m:'#7a3b2a',n:'#d0683c',c:'#ece6d2'}},
+ sea:{n:'sea serpent',t:'Sea serpent',x:'Fins, coils and deep water',w:{d:'#123c66',b:'#1f73a8',l:'#66cfe0',m:'#7a2f6b',n:'#e0669a',c:'#d9f7ea'}},
+ feather:{n:'feathered serpent',t:'Feathered serpent',x:'A sky god in bright plumes',w:{d:'#0f5a4c',b:'#17a07a',l:'#7fe8a0',m:'#c22a3c',n:'#ffb52e',c:'#fff0b8',h:'#ff6b4a'}}};
+const BREATH={wild:['Fire','fire'],chili:['Fire','fire'],fish:['Water','water'],berry:['Frost','frost'],meat:['Lava','magma']};
+const STAGE=[{n:'Hatchling',at:0,s:.66,head:1.6,neck:.3,wing:.5,horn:.4},{n:'Youngling',at:DAY,s:.84,head:1.2,neck:.72,wing:.78,horn:.8},{n:'Dragon',at:4*DAY,s:1,head:1,neck:1,wing:1,horn:1.1},{n:'Elder dragon',at:14*DAY,s:1.06,head:1,neck:1.08,wing:1.04,horn:1.6},{n:'Mythic dragon',at:30*DAY,s:1.09,head:1,neck:1.1,wing:1.06,horn:1.9}];STAGE.forEach((s,i)=>s.i=i);
 const LOOT={coin:'Lucky coin',ruby:'Heart ruby',crown:'Lost crown',ring:'Frost ring',goblet:"King's goblet",sword:"Knight's sword",key:'Key to nowhere',skull:'Polite skull',star:'Fallen star',shell:'Singing shell',pearl:'Storm pearl',lamp:'Empty lamp'};
 const PLACE={
  home:['Home ledge','Where the hoard is','home',['An old scale. Yours, says the look.','A lizard! It got away.']],
@@ -170,16 +186,17 @@ const PLACE={
  frost:['Frost peak','It snows every day','peak',['A frozen snack. Crunchy.','Its own footprints. Suspicious.']],
  city:['Old town','Nobody screams any more','town',['A dropped bun. Still warm!','Somebody waved. It waved back.']],
  moon:['The moon','Full-grown dragons only','globe',['A flag. It sniffed the flag.','Moon dust up its nose. Achoo!']]};
-const WISH={trip:['Visit two places',2],meat:['Eat rib roast',2],fish:['Eat river fish',2],chili:['Eat dragon chili',2],berry:['Eat moon berries',2],pat:['Get 12 pats',12],gems:['Catch 6 gems while flying',6],wash:['Have a wash',1],fire:['Breathe fire 3 times',3]};
+const WISH={trip:['Visit two places',2],meat:['Eat rib roast',2],fish:['Eat river fish',2],chili:['Eat dragon chili',2],berry:['Eat moon berries',2],pat:['Get 12 pats',12],gems:['Catch 6 gems while flying',6],wash:['Have a wash',1],fire:['Show off its breath 3 times',3],raze:['Wreck something',1]};
 const BARS=[['food','Food'],['joy','Joy'],['energy','Energy'],['clean','Clean'],['health','Health']];
 
 /* ---------- state ---------- */
 const KEY='pocket-dragon-1';
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const egg=()=>({v:1,id:Date.now().toString(36)+rnd().toString(36).slice(2,7),name:'',hatched:false,warm:0,age:0,seen:0,form:'wild',food:70,joy:70,energy:90,clean:100,health:100,sick:false,stone:false,poop:0,gut:0,asleep:false,woke:0,diet:{meat:0,fish:0,chili:0,berry:0},wing:'',family:[],bold:0,kind:0,moment:0,place:'home',streak:0,cared:'',day:'',did:{},prize:false,hoard:{},best:0,mute:false,last:Date.now(),acted:0,old:''});
+const egg=()=>({v:1,id:Date.now().toString(36)+rnd().toString(36).slice(2,7),name:'',hatched:false,warm:0,age:0,seen:0,form:'wild',food:70,joy:70,energy:90,clean:100,health:100,sick:false,stone:false,poop:0,gut:0,asleep:false,woke:0,diet:{meat:0,fish:0,chili:0,berry:0},kind:'',book:{},burnt:0,wing:'',family:[],bold:0,kind:0,moment:0,place:'home',streak:0,cared:'',day:'',did:{},prize:false,hoard:{},best:0,mute:false,last:Date.now(),acted:0,old:''});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(S)S={...egg(),...S};
+const old=x=>{x={...egg(),...x};if(x.hatched&&!KIND[x.kind])x.kind='west';if(x.hatched&&x.form!=='wild')x.book={...x.book,[x.kind+'-'+x.form]:1};return x};
+if(S)S=old(S);
 let ready=!!S;
 const stageOf=a=>STAGE.reduce((k,s,i)=>a>=s.at?i:k,0);
 const night=t=>{const h=new Date(t).getHours();return h>=22||h<7};
@@ -197,7 +214,7 @@ function step(dt,t){ // advance the dragon by dt ms, ending at t
   if(S.health<=0){S.stone=true;S.asleep=false}
   if(!S.asleep&&(S.energy<=2||night(t)&&t-S.woke>H/2))S.asleep=true;
   else if(S.asleep&&S.energy>=100&&!night(t))S.asleep=false;
-  if(S.form==='wild'&&S.age>=STAGE[1].at){const d=S.diet,m=Math.max(...Object.values(d));S.form=Object.keys(d).find(k=>d[k]===m)}
+  if(S.form==='wild'&&S.age>=STAGE[1].at){const d=S.diet,m=Math.max(...Object.values(d));S.form=Object.keys(d).find(k=>d[k]===m);S.book[S.kind+'-'+S.form]=1}
 }
 function sim(){
   const now=Date.now();
@@ -207,7 +224,7 @@ function sim(){
 }
 function wishes(){
   let h=7;for(const c of S.day+S.id)h=(h*31+c.charCodeAt(0))>>>0;
-  const f=Object.keys(FOODS)[h%4],o=['pat','gems','wash','fire','trip'],a=(h>>>4)%5,b=(a+1+(h>>>7)%4)%5;
+  const f=Object.keys(FOODS)[h%4],o=['pat','gems','wash','fire','trip','raze'],a=(h>>>4)%6,b=(a+1+(h>>>7)%5)%6;
   return[f,o[a],o[b]].map(k=>({k,t:WISH[k][0],n:WISH[k][1],d:Math.min(WISH[k][1],S.did[k]||0)}));
 }
 function did(k,n=1){
@@ -230,7 +247,7 @@ async function push(){
   try{await ref.set(JSON.parse(JSON.stringify(S)))}catch{dirty=true;timer=setTimeout(push,15000)}
   busy=false;if(dirty){clearTimeout(timer);timer=setTimeout(push,1200)}
 }
-function start(){if(ready)return;ready=true;S=egg();sim();ui()}
+function start(){if(ready)return;ready=true;S=egg();sim();ui();setTimeout(pick,700)}
 async function connect(){
   if(!window.claude?.use)return start();
   const t=setTimeout(start,10000);
@@ -242,7 +259,7 @@ async function connect(){
       if(s.metadata?.fromCache)return;
       clearTimeout(t);synced=true;
       const r=s.exists?JSON.parse(JSON.stringify(s.data())):null;
-      if(r&&(!S||(r.id===S.id?r.acted>S.acted:S.old!==r.id))){{const first=!S;away=Date.now()-r.last;S={...egg(),...r};ready=true;sim();if(first)arrive();local();ui()}}
+      if(r&&(!S||(r.id===S.id?r.acted>S.acted:S.old!==r.id))){{const first=!S;away=Date.now()-r.last;S=old(r);ready=true;sim();if(first)arrive();local();ui()}}
       else{if(!S)start();if(S.acted&&(!r||r.id!==S.id||r.acted<S.acted)){dirty=true;push()}}
     },()=>{clearTimeout(t);start()});
   }catch{clearTimeout(t);start()}
@@ -373,12 +390,13 @@ const flame=(x,y,k,P,t)=>P.f.slice().reverse().forEach((c,i)=>{const z=k*[1,.68,
 let mouth=[0,0],fxT=0;
 function head(x,y,hs,rot,P,o,st){
   g.save();g.translate(x,y);g.rotate(rot);g.scale(hs,hs);
-  const hn=st.horn,j=o.open||0,baby=st===STAGE[0];
-  if(hn>1.3)tube([[-6,-3,2.2],[-15,-4,1.7],[-25*hn*.8,1,.5]],{d:P.d,b:P.h,l:P.h});
+  const hn=st.horn,j=o.open||0,baby=!st.i;
+  if(hn>1.3&&P.body!=='lung'&&P.body!=='sea'&&P.body!=='feather')tube([[-6,-3,2.2],[-15,-4,1.7],[-25*hn*.8,1,.5]],{d:P.d,b:P.h,l:P.h});
   const K=baby?'':P.k;
   if(K==='fish'){poly([[-4,-6],[-19,-15],[-17,-7],[-27,-4],[-19,1],[-24,9],[-13,7],[-5,7]],P.n);g.strokeStyle=P.m;g.lineWidth=1;[[-18,-13],[-25,-4],[-22,8]].forEach(e=>{g.beginPath();g.moveTo(-5,0);g.lineTo(...e);g.stroke()})}
   else if(K==='berry')dots([[-8,1,6],[-13,5,5],[-12,-3,4],[-17,9,3]],P.n),dots([[-8,0,4],[-13,4,3]],P.l);
   else poly([[-7,1],[-19,1+hn*2],[-10,4],[-16,9],[-4,7]],P.m);
+  if(P.body==='lung')[[-9,-6,12],[-13,0,13],[-10,7,11]].forEach(([a,b,c],i)=>poly([[-2,b-5],[a-c+(calm?0:Math.sin(fxT*3+i)*1.6),b-3],[a,b+2],[a-c*.8,b+7],[-2,b+5]],i%2?P.m:P.n));
   if(K==='meat'){poly([[-5,-5],[-20,-9],[-30,-4],[-18,-4],[-6,0]],P.h);poly([[4,-8],[1,-17],[8,-7]],P.h)}
   if(K==='chili')poly([[5,-8],[4,-14],[9,-6]],P.h);
   g.save();g.translate(-4,4);g.rotate(j*.5);poly([[-4,-2],[8,1],[20,0],[18,3],[8,5],[-3,4]],P.d);poly([[2,2],[19,1],[17,3],[8,4]],P.c);g.restore();
@@ -387,7 +405,15 @@ function head(x,y,hs,rot,P,o,st){
   poly([[-5,-6],[1,-9],[6,-7],[12,-4],[19,-4],[19,-3],[11,-2],[4,-5]],P.l);
   poly([[-8,4],[-2,6],[10,4],[21,3],[21,2],[9,2],[-3,3]],P.d);
   if(j>.2)poly([[15,3],[17,3],[16,6]],'#fff');
-  tube([[-3,-7,2.6],[-10,-13,2],[-14-8*hn,-15-3*hn,1.3],[-14-15*hn,-12-7*hn,.4]],{d:P.d,b:P.h,l:'#ffffff'});
+  const HN={d:P.d,b:P.h,l:'#ffffff'},B=P.body,wv=(k,a)=>calm?0:Math.sin(fxT*2.4+k)*a;
+  if(B==='lung'){const a=.45+hn*.5;tube([[-3,-7,2.4],[-10*a,-7-10*a,2],[-20*a,-7-16*a,1.4],[-30*a,-7-18*a,.5]],HN);tube([[-11*a,-7-10*a,1.7],[-10*a,-7-20*a,1.2],[-14*a,-7-27*a,.5]],HN);tube([[-20*a,-7-16*a,1.2],[-22*a,-7-24*a,.5]],HN)}
+  else if(B==='sea'){poly([[6,-7],[0,-19],[-5,-10],[-13,-20],[-12,-8],[-24,-13],[-15,-1],[-5,0]],P.n);g.strokeStyle=P.m;g.lineWidth=1;[[0,-17],[-12,-18],[-21,-11]].forEach(e=>{g.beginPath();g.moveTo(-2,-4);g.lineTo(...e);g.stroke()})}
+  else if(B==='feather')[[-26,-3,P.m],[-27,-11,P.n],[-23,-19,P.f[1]],[-15,-25,P.n],[-5,-26,P.m]].forEach(([a,b,c],i)=>{const q=.5+hn*.45;dots(curve([[-4,-5,2.4],[a*q*.6,b*q*.7-2,3],[a*q+wv(i,1.5),b*q,1.1]]),c)});
+  else tube([[-3,-7,2.6],[-10,-13,2],[-14-8*hn,-15-3*hn,1.3],[-14-15*hn,-12-7*hn,.4]],HN);
+  if(B==='drake'){tube([[17,-4,2],[19,-10,1.4],[23,-14,.5]],HN);poly([[-6,-6],[-15,-11],[-12,-2]],P.h)}
+  if(B==='lung'){dots([[20,-4,2.6]],P.b);dots([[21,-5,1.2]],P.l);
+    [[P.n,0],[P.l,4]].forEach(([c,k])=>dots(curve([[17,-1+k*.4,1.1],[25,4+k+wv(k,2),1],[21,14+k+wv(k+1,3),.9],[28,21+k*.6+wv(k+2,4),.6]]),c));
+    poly([[-2,6],[4,5],[3,13+hn*2],[-1,10],[-5,15+hn*2],[-6,8]],P.n)}
   g.fillStyle=P.d;g.fillRect(18,-2,2,1);
   if(K==='berry'){g.fillStyle=P.h;g.fillRect(1,-8,4,1);g.fillRect(0,-7,2,2);g.fillRect(1,-5,3,1)}
   if(K==='chili'||K==='meat'){g.fillStyle=P.f[1];g.fillRect(-4,-1,3,1);g.fillRect(-6,1,3,1)}
@@ -406,7 +432,7 @@ function membrane(w,T,r,P,far,op){
   g.save();g.clip();for(let i=0;i<T.length;i++){const a=T[i],b=pts[i+1];poly([w,a,[mix(a[0],b[0],.45),mix(a[1],b[1],.45)]],B)}g.restore();
   T.forEach(t=>dots(curve([[w[0],w[1],1.7],[mix(w[0],t[0],.5)-1,mix(w[1],t[1],.5)-3*op,1.2],[t[0],t[1],.7]],26),far?P.d:P.b));
 }
-function wing(x,y,op,k,rot,P,far){
+function wingOf(x,y,op,k,rot,P,far){
   g.save();g.translate(x,y);g.rotate(rot);g.scale(k,k);
   const L=(a,b)=>[mix(a[0],b[0],op),mix(a[1],b[1],op)];
   const w=L([-5,-17],[-27,-47]),T=[L([-52,16],[-76,-46]),L([-47,22],[-76,-16]),L([-37,25],[-58,8]),L([-24,23],[-32,17])],r=[-5,12];
@@ -415,7 +441,98 @@ function wing(x,y,op,k,rot,P,far){
   poly([[w[0]-2,w[1]],[w[0]+4,w[1]-8],[w[0]+3,w[1]+1]],P.h);
   g.restore();
 }
+/* other kinds of dragon */
+const norm=(q,i)=>{const b=q[Math.min(i+1,q.length-1)],a=q[Math.max(i-1,0)],n=Math.atan2(b[1]-a[1],b[0]-a[0]);return[Math.sin(n),-Math.cos(n)]};
+const crest=(q,a,b,step,h,c,t)=>{for(let i=Math.max(1,a);i<Math.min(b,q.length-1);i+=step){const[x,y,r]=q[i],[nx,ny]=norm(q,i),k=h*(1+(calm?0:Math.sin(t*4+i)*.14)),tx=ny,ty=-nx;poly([[x+nx*r*.5+tx*-3,y+ny*r*.5+ty*-3],[x+nx*(r+k)+tx*k*.7,y+ny*(r+k)+ty*k*.7],[x+nx*r*.5+tx*3,y+ny*r*.5+ty*3]],c)}};
+function plume(x,y,op,k,rot,P,far){ // a feathered wing
+  g.save();g.translate(x,y);g.rotate(rot);g.scale(k,k);const w=[mix(-6,-26,op),mix(-16,-46,op)],C=far?[P.d,P.m]:[P.n,P.m,P.f[1]];
+  for(let i=0;i<9;i++){const u=i/8,a=mix(mix(2.75,3.45,op),mix(1.9,2.2,op),u),l=mix(50,24,u),b=[mix(w[0],0,u),mix(w[1],0,u)];dots(curve([[...b,3],[b[0]+Math.cos(a)*l*.6,b[1]+Math.sin(a)*l*.6,3.8],[b[0]+Math.cos(a)*l,b[1]+Math.sin(a)*l,1.6]]),C[i%C.length])}
+  for(let i=0;i<7;i++){const u=i/6,a=mix(3.1,2,u),b=[mix(w[0],0,u),mix(w[1],0,u)];dots(curve([[...b,3.4],[b[0]+Math.cos(a)*15,b[1]+Math.sin(a)*15,2.4]]),far?P.d:i%2?P.b:P.l)}
+  tube([[0,2,4.4],[w[0]*.55+2,w[1]*.55,3.4],[w[0],w[1],2.6]],P,far);g.restore()}
+const PATH={
+ lung:[[-64,-64,2],[-70,-42,5],[-54,-18,7.5],[-24,-9,9.5],[8,-14,10.5],[20,-34,10.5],[0,-48,10],[-20,-60,9.4],[-15,-82,8.4],[4,-91,7.2]],
+ rise:[[-66,-30,2],[-66,-10,5],[-44,-8,9],[-14,-11,12],[14,-11,13],[17,-29,12.5],[2,-45,11.6],[0,-64,10],[8,-80,8.4],[17,-86,7]],
+ rest:[[-62,-5,2],[-46,-5,5],[-16,-7,8],[18,-9,10],[36,-16,10.5],[16,-25,10.5],[-14,-23,10],[-28,-30,9.2],[-14,-39,8.2],[2,-38,7.2]]};
+function serpent(x,y,st,o,P,t){
+  g.save();g.translate(x,y);g.scale(st.s,st.s);const B=P.body,z=o.sleep,b=(o.bow||0)*(1-z),q=calm?0:t||0,hs=st.head*(B==='lung'?1.02:1.06),K=st.i?P.k:'',L=B==='lung',lift=L?(1-z)*(9+Math.sin(q*1.4)*3):0,fat=st.i?1:1.12;
+  const low=[[14,-46],[30,-34],[38,-20]],p=(L?PATH.lung:PATH.rise).map((a,i)=>{const s=PATH.rest[i],w=(1-z*.8)*(L?2.6:1.1)*Math.min(1,i/3+(L?1:0));let X=mix(a[0],s[0],z)+Math.sin(q*1.5+i*.9)*w*.6,Y=mix(a[1],s[1],z)+Math.cos(q*1.5+i*.9)*w-lift;if(i>6&&b){X=mix(X,low[i-7][0],b);Y=mix(Y,low[i-7][1],b)}return[X,Y,a[2]*fat]});
+  const c=curve(p,8),N=c.length,e=p[0],at=u=>c[Math.min(N-1,Math.round(u*(N-1)))],wo=mix(o.wing??.8,0,z),wr=o.flap||0,wg=at(.68);
+  const leg=(u,far,dx=0)=>{const a=at(u),f=lift?0:1;tube([[a[0],a[1],a[2]*.5],[a[0]+7+dx,a[1]+a[2]+2,3],[a[0]+5+dx,f?-3:a[1]+a[2]+9,2.4],[a[0]+11+dx,f?-2:a[1]+a[2]+10,1.8]],P,far);if(!far){g.fillStyle=P.h;g.fillRect(a[0]+11+dx,f?-2:a[1]+a[2]+9,3,2);g.fillRect(a[0]+8+dx,f?-1:a[1]+a[2]+11,3,1.6)}};
+  if(B==='feather')plume(wg[0]+3,wg[1],wo*.92,st.wing*.96,wr*1.2+.14,P,true);
+  if(L&&z<.7){leg(.3,true,6);leg(.76,true,6)}if(B==='lind')leg(.66,true,9);
+  // tail tip
+  const[ex,ey]=e;
+  if(K==='chili'&&B!=='feather')flame(ex,ey,.95,P,q);
+  else if(L)[[-9,-15,P.m],[4,-19,P.n],[-2,-23,P.n],[9,-11,P.m]].forEach(([a,d,k],i)=>poly([[ex-4,ey+3],[ex+a+Math.sin(q*2+i)*2,ey+d],[ex+4,ey+3]],k));
+  else if(B==='sea')poly([[ex,ey+5],[ex-15,ey-10],[ex-12,ey-18],[ex,ey-7],[ex+11,ey-17],[ex+13,ey-8]],P.n);
+  else if(B==='feather')[-.9,-.45,0,.45,.9].forEach((a,i)=>dots(curve([[ex,ey+2,2],[ex+Math.sin(a)*13,ey-Math.cos(a)*13,3.4],[ex+Math.sin(a)*22,ey-Math.cos(a)*22,1.4]]),[P.m,P.n,P.f[1],P.n,P.m][i]));
+  else poly([[ex-6,ey+1],[ex-3,ey-14],[ex+7,ey-3],[ex+3,ey+4]],P.h);
+  for(let i=0;i<N;i+=9){const s=c.slice(i,i+10),b2=c.slice(Math.max(0,i-5),i+10),F=K==='chili'?P.f[1]:P.n;
+    if(L)crest(c,i,i+9,2,6+st.horn*2.4,(i/9)%2?P.m:F,q),crest(c,i,i+9,3,4+st.horn,F,q+1);
+    else if(B==='sea')crest(c,i+1,i+9,2,9,P.n,q);
+    else if(B==='feather')crest(c,i,i+9,2,5.5,(i/9)%3===1?P.f[1]:(i/9)%3?P.m:P.n,q);
+    else crest(c,i+1,i+9,4,5+st.horn*1.6,P.h,0);
+    dots(s,P.d);dots(b2,P.b,.78,.16,-.2);dots(b2,P.l,.22,.42,-.5);
+    b2.forEach(([X,Y,R],j)=>{const n=Math.max(0,i-5)+j,[nx,ny]=norm(c,n);if(R<4)return;g.fillStyle=P.c;g.beginPath();g.arc(X-nx*R*.62,Y-ny*R*.62,R*.4,0,7);g.fill();if(n%3===0){g.strokeStyle=P.d;g.lineWidth=.9;g.beginPath();g.moveTo(X-nx*R*.3,Y-ny*R*.3);g.lineTo(X-nx*R,Y-ny*R);g.stroke()}if(n%2){g.fillStyle=P.d;g.fillRect(X+nx*R*.25-.8,Y+ny*R*.25-.5,1.7,1)}else if(K==='fish'&&n%4===0||K==='meat'&&n%4===0){g.fillStyle=K==='fish'?P.c:P.f[1];g.fillRect(X+nx*R*.1-.8,Y+ny*R*.1-.8,1.8,1.8)}});
+    if(B==='feather'&&i<=N*.68&&i+9>N*.68)plume(wg[0]-3,wg[1]+3,wo,st.wing*.96,wr,P,false)}
+  if(L&&z<.7){leg(.34,false);leg(.8,false)}if(B==='lind')leg(.7,false,2);
+  if(B==='sea'){const a=at(.72);poly([[a[0]+2,a[1]],[a[0]-14,a[1]+4],[a[0]-26,a[1]+16+Math.sin(q*2)*2],[a[0]-13,a[1]+15],[a[0]-12,a[1]+24],[a[0]+2,a[1]+12]],P.n);poly([[a[0],a[1]+2],[a[0]-12,a[1]+7],[a[0]-20,a[1]+15],[a[0]-3,a[1]+9]],P.m)}
+  const h=p[9],hx=h[0]+8*Math.sqrt(hs),hy=h[1]-3*hs;
+  if(L&&st.i>1&&z<.5){const a=[hx+20,-26-lift+Math.sin(q*2)*3];dots([[...a,5+st.i*.7]],P.f[2]);dots([[...a,4+st.i*.6]],P.f[1]);dots([[a[0]+1,a[1]-1.5,2.2]],P.f[0])}
+  head(hx,hy,hs,mix(mix(o.tilt||0,.45,b),.06,z),P,o,st);g.restore();
+}
+function quad(x,y,st,o,P,t){ // drake and hydra: four feet on the ground, no wings
+  g.save();g.translate(x,y);g.scale(st.s,st.s);const hy=P.body==='hydra',z=o.sleep,b=(o.bow||0)*(1-z),q=calm?0:t||0,L=(a,c)=>mix(a,c,z),K=st.i?P.k:'',br=Math.sin(q*1.9)*.8,baby=st.i?0:1;
+  const hip=[-26,L(-31,-15)+br*.4],ch=[10,L(-35,-15)-br],R=hy?17:16;
+  const tail=(d,far)=>{const T=curve([[-28,hip[1]+2,12],[-48,L(-20,-8)+d*.6,8],[-63,L(-12,-5)+d,5],[-74,L(-20,-6)+d*1.4+Math.sin(q*1.3+d)*2,3],[-75,L(-32,-9)+d*1.6+Math.sin(q*1.3+d)*3,1.6]]);dots(T,P.d);if(!far){dots(T,P.b,.78,.16,-.2);dots(T,P.l,.22,.42,-.5)}crest(T,6,27,4,4,P.h,0);const[a,c]=T.at(-1);if(K==='chili')flame(a,c,.8,P,q+d);else if(hy)poly([[a-4,c+2],[a-1,c-10],[a+5,c]],P.n);else{dots([[a,c,7]],P.d);dots([[a+1,c-1,5]],P.b);[[-10,-3],[-5,-11],[5,-10],[10,-1]].forEach(([u,v])=>poly([[a+u*.4-2,c+v*.4],[a+u,c+v],[a+u*.4+2,c+v*.4+2]],P.h))}};
+  if(hy&&st.i>1)tail(-14,true);tail(0);
+  const leg=(X,Y,far)=>{const w=far?.86:1;tube([[X,Y,9.5*w],[X+3,L(-16,-8),6.4*w],[X,-6,5*w],[X+7,-2.8,3.6*w]],P,far);if(!far){g.fillStyle=P.h;[8,5,2].forEach(k=>g.fillRect(X+k,-2,2,2))}};
+  leg(-17,hip[1]+4,true);leg(20,ch[1]+6,true);
+  const top=curve([[-32,hip[1]-2,R-2],[-12,L(-37,-17),R+1],[ch[0]+2,ch[1]-1,R-1]]);
+  if(!hy)[[-32,9],[-22,13],[-11,16],[1,14],[11,10]].forEach(([X,h],i)=>{const Y=L(-46,-26)-br*.5+(i===0||i===4?4:0),k=h*(.5+st.horn*.42);poly([[X-6,Y+5],[X-3,Y-k],[X+3,Y-k-2],[X+7,Y+5]],P.m);poly([[X-3,Y+4],[X-1,Y-k+2],[X+2,Y-k+1],[X+4,Y+4]],K==='chili'||K==='meat'?P.f[1]:P.n)});
+  tube([[-32,hip[1],R-2],[-12,L(-34,-16),R+1],[ch[0]+2,ch[1],R-1]],P);
+  dots(curve([[-28,hip[1]+R*.62,4],[-8,L(-34,-16)+R*.72,5],[ch[0]+6,ch[1]+R*.55,5]]),P.c);
+  g.fillStyle=P.d;top.forEach(([X,Y],i)=>{if(i%2)for(let j=0;j<3;j++)g.fillRect(X+j*2-2,Y-6+j*6,2.4,1)});
+  if(K){g.fillStyle=K==='fish'?P.c:K==='berry'?P.h:P.f[1];[[-34,-2],[-26,-7],[-16,-4],[-6,-8],[4,-3]].forEach(([X,Y],i)=>g.fillRect(X,L(-34,-16)+Y+(i%2)*4,2.4,K==='meat'||K==='chili'?1.4:2.4))}
+  leg(-28,hip[1]+3);leg(10,ch[1]+5);
+  if(!hy){const hs=st.head*1.22,h=[mix(mix(38,46,b),42,z),mix(mix(-60-br,-15*hs,b),-9*hs,z)],n=curve([[ch[0]+2,ch[1]-2,13],[mix(24,28,b),mix(L(-47,-15),-34,b),10.5],[h[0]-10*hs,h[1]+3*hs,8.4]]);
+    crest(n,1,12,4,6+st.horn*2,P.h,0);dots(n,P.d);dots(n,P.b,.78,.16,-.2);dots(n,P.l,.22,.42,-.5);dots(n.map(([a,c,r])=>[a+r*.35,c+r*.6,r*.42]),P.c);head(h[0],h[1],hs,mix(mix(o.tilt||0,.4,b),.06,z),P,o,st)}
+  else{const M=[1,2,3,5,7][st.i],main=Math.floor(M*.65),hs=st.head*(M>4?.68:M>2?.78:.92),order=[...Array(M).keys()].filter(i=>i!==main).sort((a,c)=>Math.abs(c-main)-Math.abs(a-main));order.push(main);
+    order.forEach(i=>{const u=M<2?.72:i/(M-1),a=mix(-2.45,-.42,u),w=Math.sin(q*1.3+i*1.9),l=(st.i?47:27)+(i%2)*9,m=i===main,B=m?b:b*.45,far=!m&&i%2===1;
+      const T=[mix(14+Math.cos(a)*l*1.05+w*2,48,B),mix(-42+Math.sin(a)*l*1.12+w*2.4,-12*hs-2,B)],Z=[mix(4,52,u),-8*hs-(i%2)*7],h=[mix(T[0],Z[0],z),mix(T[1],Z[1],z)];
+      const n=curve([[ch[0]+mix(-7,5,u),ch[1]-3,9.4],[mix(ch[0]+mix(-14,20,u),ch[0]+12,B),mix(L(-60,-20),-40,B)+w,7],[h[0]-9*hs-(1-B)*2,h[1]+9*hs*(1-z),5.4],[h[0]-6*hs,h[1]+3*hs,4.8]]);
+      crest(n,2,20,4,3+st.horn*1.4,K==='chili'?P.f[1]:P.n,q);dots(n,P.d);if(!far){dots(n,P.b,.78,.16,-.2);dots(n,P.l,.22,.42,-.5)}else dots(n,P.b,.55,.1,-.1);dots(n.map(([a,c,r])=>[a+r*.6,c+r*.1,r*.4]),P.c);
+      const eye=o.eye==='open'&&!m&&!calm&&(q+i*.9)%4<.2?'shut':o.eye;head(h[0],h[1],hs,mix(mix((o.tilt||0)+(m?0:w*.12),.4,B),.06,z),P,{...o,eye},st)})}
+  g.restore();
+}
+function wyvern(x,y,st,o,P,t){
+  const wing=wingOf;
+  g.save();g.translate(x,y);g.scale(st.s,st.s);const z=o.sleep,b=(o.bow||0)*(1-z),q=calm?0:t||0,L=(a,c)=>mix(a,c,z),K=st.i?P.k:'',br=Math.sin(q*1.9),hs=st.head,n=st.neck;
+  const hip=[-10,L(-34,-14)],c=[8,L(-54,-17)-br*.8],wo=mix(o.wing??.8,0,z),wr=(o.flap||0)+br*.03,W1=st.wing*1.08;
+  wing(c[0]+2,c[1]-3,wo*.94,W1,wr*1.2+.12,P,true);
+  const T=tube([[-12,hip[1]+2,11],[-30,L(-24,-8),7.5],[-50,L(-13,-5),5],[-66,L(-18,-6)+Math.sin(q*1.3)*2,3.2],[-68,L(-40,-10)+Math.sin(q*1.3)*3,2]],P),[ex,ey]=T.at(-1);spikes(T,P.h,8,26,4,3.6);
+  if(K==='chili')flame(ex,ey,.8,P,q);dots([[ex,ey-1,4.4]],P.d);dots([[ex+1,ey-2,3]],P.n);poly([[ex-4,ey-3],[ex+3,ey-18-st.horn*3],[ex+4,ey-2]],P.h);
+  const leg=(d,far)=>{tube([[hip[0]+d,hip[1]+3,far?9:11],[hip[0]+d+13,L(-22,-9),far?5.6:6.8],[hip[0]+d+2,L(-10,-5),4],[hip[0]+d+5,-3,3.2],[hip[0]+d+15,-2,2.6]],P,far);if(!far){g.fillStyle=P.h;[[15,-2],[12,-1],[1,-2]].forEach(([a,e])=>g.fillRect(hip[0]+d+a,e,3.4,2))}};
+  leg(9,true);
+  tube([[hip[0]-1,hip[1],13],[0,L(-44,-16),14],[c[0],c[1]+2,12.4]],P);
+  const H=[mix(mix(c[0]+20,c[0]+34,b),c[0]+36,z),mix(mix(c[1]-14-26*n-br,-13*hs,b),-8*hs-1,z)],nk=tube([[c[0],c[1]+3,11.4],[mix(c[0]+12,c[0]+16,b),mix(c[1]-8*n,c[1]+4,Math.max(b,z)),8.8],[mix(c[0]+6,c[0]+24,Math.max(b,z)),mix(c[1]-20*n,(c[1]+H[1])/2-3,Math.max(b,z)),6.6],[H[0]-9*hs,H[1]+3*hs,5.4*Math.sqrt(hs)]],P);
+  K==='chili'?spikes(nk,P.f[1],2,20,3,6):spikes(nk,P.h,2,20,4,4+st.horn);
+  const pl=nk.map(([a,e,r],i)=>{const[nx,ny]=norm(nk,i);return[a-nx*r*.62,e-ny*r*.62,r*.42]}),bl=curve([[hip[0]+12,hip[1]+7,4],[9,L(-40,-10),5.6],[pl[0][0],pl[0][1],5]]);dots(bl,P.c);dots(pl,P.c);g.fillStyle=P.d;[...bl,...pl].forEach(([a,e,r],i)=>{if(i%3===1)g.fillRect(a-r*.8,e,r*1.7,.9)});
+  nk.forEach(([a,e,r],i)=>{if(i%2)g.fillRect(a-r*.45,e-.5,1.6,1)});
+  leg(-3);wing(c[0]-5,c[1]+3,wo,W1,wr,P,false);
+  head(H[0],H[1],hs,mix(mix(o.tilt||0,.45,b),.08,z),P,o,st);g.restore();
+}
 function dragon(x,y,st,o,P,t){
+  const B=P.body||'west',q=calm?0:t||0,orbs=front=>{if(st.i<4||o.sleep>.5||P.k==null)return;for(let i=0;i<3;i++){const a=q*1.1+i*2.094;if(Math.sin(a)>0!==front)continue;const X=x+Math.cos(a)*66,Y=y-58+Math.sin(a)*15;dots([[X,Y,4.6]],P.f[2]);dots([[X,Y,3.2]],P.f[1]);dots([[X+.6,Y-.8,1.4]],P.f[0])}};
+  orbs(false);
+  if(B==='west')western(x,y,st,o,P,t);
+  else if(B==='wyvern')wyvern(x,y,st,o,P,t);
+  else if(B==='drake'||B==='hydra')quad(x,y,st,o,P,t);
+  else serpent(x,y,st,o,P,t);
+  orbs(true);
+}
+function western(x,y,st,o,P,t){
+  const wing=wingOf;
   g.save();g.translate(x,y);g.scale(st.s,st.s);
   const z=o.sleep,L=(a,b)=>mix(a,b,z),br=Math.sin(t*(1.9-z*.8))*(calm?0:1),baby=1-st.neck;
   const sx=L(6,12),sy=L(-46+baby*8,-20)-br*.8,hs=st.head,n=st.neck,b=(o.bow||0)*(1-z);
@@ -428,7 +545,7 @@ function dragon(x,y,st,o,P,t){
   const tw=Math.sin(t*1.3)*(calm?0:3)*(1-z*.6),tl=.55+.45*Math.min(1,n);
   const tail=[[-12,-14,13],[-32*tl-4,-6,7.5],[-52*tl,-5,4.6],[-68*tl,L(-14,-6)+tw*.5,2.8],[-66*tl+tw*.5,L(-30,-9)*tl+tw,1.3]];
   const tq=tube(tail,P),e=tail[4];spikes(tq,P.h,9,26,4,3);
-  const K=st===STAGE[0]?'':P.k,q=t||0,ex=e[0],ey=e[1];
+  const K=!st.i?'':P.k,q=t||0,ex=e[0],ey=e[1];
   if(K==='chili')flame(ex,ey,1.05*tl,P,q);
   else if(K==='fish'){sail(tq,P.n,P.m,8,22,7);poly([[ex,ey+4],[ex-14,ey-12],[ex-11,ey-17],[ex-1,ey-8],[ex+10,ey-18],[ex+11,ey-10],[ex+4,ey+2]],P.n);poly([[ex,ey+2],[ex-9,ey-11],[ex,ey-4]],P.m);poly([[ex,ey+2],[ex+7,ey-11],[ex+2,ey-3]],P.m)}
   else if(K==='berry'){dots([[ex,ey,5],[ex-2,ey-6,5.4],[ex+1,ey-12,4.2],[ex+4,ey-17,2.4]],P.n);dots([[ex+1,ey-2,2.6],[ex,ey-7,2.8],[ex+3,ey-12,1.8]],P.l)}
@@ -465,30 +582,40 @@ function dragon(x,y,st,o,P,t){
   g.restore();
 }
 function flyer(x,y,st,flap,rot,P,k=1){
+  const B=P.body;
+  if(B==='drake'||B==='hydra'){g.save();g.translate(x,y);g.rotate(rot*.5);const v=.46*k;dots([[-22,17,9],[-8,19,11],[8,18,11],[22,17,8],[0,14,10]].map(([a,b,c],i)=>[a*k,b*k+(calm?0:Math.sin(fxT*3+i)),c*k]),'#ffffff');dragon(0,14*k,{...st,s:st.s*v},{sleep:0,eye:'open',open:0},P,fxT);dots([[-26,20,5],[-12,23,6],[4,23,6],[18,21,5]].map(([a,b,c])=>[a*k,b*k,c*k]),'#ffffff');g.restore();return}
+  if(B!=='west'&&B!=='wyvern'){g.save();g.translate(x,y);g.rotate(rot);g.scale(.56*k,.56*k);
+    const L=B==='lung',c=curve([...Array(9)].map((_,i)=>[-72+i*12,Math.sin(fxT*(calm?0:6)-i*.85)*(9-i*.6),[1.6,4,6,7.4,8.2,8.4,8,7,6][i]])),wg=c[38];
+    if(B==='feather')plume(wg[0]+4,wg[1]-2,1,.8,(flap-.5)*1.3,P,true);
+    crest(c,1,54,L?2:3,L?8:B==='lind'?5:8,B==='lind'?P.h:P.n,fxT);const[a,b]=c[0];poly([[a+4,b+3],[a-14,b-9],[a-7,b],[a-15,b+8]],P.n);
+    dots(c,P.d);dots(c,P.b,.78,.16,-.2);dots(c,P.l,.22,.4,-.5);dots(c.map(([p,q,r])=>[p,q+r*.62,r*.4]),P.c);
+    if(L||B==='lind')(L?[16,44]:[44]).forEach(i=>tube([[c[i][0],c[i][1]+4,3.4],[c[i][0]-7,c[i][1]+12,2.4],[c[i][0]-13,c[i][1]+11,1.6]],P));
+    if(B==='sea')poly([[wg[0]+4,wg[1]+2],[wg[0]-10,wg[1]+16+flap*6],[wg[0]-22,wg[1]+18+flap*8],[wg[0]-6,wg[1]+4]],P.n);
+    const h=c.at(-1);head(h[0]+7,h[1]-3,st.i?.95:1.2,.05,P,{eye:'open'},st);if(B==='feather')plume(wg[0]-2,wg[1],1,.8,(flap-.5)*1.3,P,false);g.restore();return}
   g.save();g.translate(x,y);g.rotate(rot);g.scale(.52*k,.52*k);
-  const f=mix(-.62,1.05,clamp(flap,-.3,1)),K=st===STAGE[0]?'':P.k,w=(z,far)=>{const o=far?7:0,W1=[10+o,-30*f*z-4],T=[[-16+o,(-58*f-2)*z],[-36+o,(-44*f+2)*z],[-44+o,(-24*f+4)*z],[-32+o,-8*f*z+5]];membrane(W1,T,[-16+o,2],P,far,f>0?1:0);tube([[o,0,3.6],[W1[0]-1,W1[1]*.55,2.8],[W1[0],W1[1],2]],P,far)};
+  const f=mix(-.62,1.05,clamp(flap,-.3,1)),K=!st.i?'':P.k,w=(z,far)=>{const o=far?7:0,W1=[10+o,-30*f*z-4],T=[[-16+o,(-58*f-2)*z],[-36+o,(-44*f+2)*z],[-44+o,(-24*f+4)*z],[-32+o,-8*f*z+5]];membrane(W1,T,[-16+o,2],P,far,f>0?1:0);tube([[o,0,3.6],[W1[0]-1,W1[1]*.55,2.8],[W1[0],W1[1],2]],P,far)};
   w(.9,true);
   tube([[-8,1,8],[-26,5,4.5],[-44,2,2.4],[-56,-3,1]],P);if(K==='chili'){g.save();g.translate(-55,-2);g.rotate(-1.5);flame(0,0,1.1,P,fxT);g.restore()}else if(K==='berry')dots([[-57,-3,4.5],[-63,-4,3.6],[-69,-3,2]],P.n);else poly([[-53,-3],[-66,-12],[-60,-3],[-68,5]],K==='meat'?P.h:P.n);
   tube([[-12,1,8],[2,2,9.5],[14,-2,7],[24,-9,5]],P);spikes(curve([[-44,2,2.4],[-26,4,4.5],[-8,1,8],[8,0,9],[22,-9,5]]),K==='chili'?P.f[1]:P.h,3,26,4,3.4);dots(curve([[-6,7,2.6],[6,8,3],[17,3,2.4]]),P.c);
   tube([[-10,6,4],[-20,10,2.4]],P);
-  head(33,-13,st===STAGE[0]?1.15:.92,.05,P,{eye:'open'},st);w(1,false);g.restore();
+  head(33,-13,!st.i?1.15:.92,.05,P,{eye:'open'},st);w(1,false);g.restore();
 }
 function eggArt(x,y,t){
   g.save();g.translate(x,y-26);const k=S.warm/14,sh=wob>0?Math.sin(t*38)*wob*.16:calm?0:Math.sin(t*2)*.02;g.translate(0,26);g.rotate(sh);g.translate(0,-26);
   const sc=(c,a,b,dx=0,dy=0)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<40;i++){const u=i/40*6.283,r=1-.16*Math.sin(u)*-1;g.lineTo(dx+Math.cos(u)*a*(1+.14*Math.sin(u)),dy+Math.sin(u)*b)}g.closePath();g.fill()};
-  sc('#173a55',23,29);sc('#256a80',19,25,2,-2);g.save();g.beginPath();g.ellipse(0,0,24,29,0,0,7);g.clip();
-  for(let r=-3;r<4;r++)for(let c=-3;c<4;c++){const a=c*12+(r&1)*6,b=r*9;if((a/23)**2+(b/28)**2<.85)poly([[a-5,b-3],[a+5,b-3],[a,b+5]],a+b>4?'#173a55':S.wing?look('wild',S.wing).n:'#5cc0b4')}g.restore();
+  const ek=look('wild','',S.kind);sc(ek.d,23,29);sc(ek.b,19,25,2,-2);g.save();g.beginPath();g.ellipse(0,0,24,29,0,0,7);g.clip();
+  for(let r=-3;r<4;r++)for(let c=-3;c<4;c++){const a=c*12+(r&1)*6,b=r*9;if((a/23)**2+(b/28)**2<.85)poly([[a-5,b-3],[a+5,b-3],[a,b+5]],a+b>4?look('wild','',S.kind).d:look('wild',S.wing,S.kind).n)}g.restore();
   if(k>.25){const c=[[-20,2],[-13,-5],[-8,3],[-1,-6],[5,2],[11,-6],[20,0]].slice(0,Math.ceil(k*7)+1);g.strokeStyle='#ffe45c';g.lineWidth=2;g.beginPath();c.forEach(p=>g.lineTo(...p));g.stroke()}
   g.restore();
 }
 /* snap the soft drawing to a hard pixel palette, with an outline */
 let palKey='',pal=[],memo=new Map();
-let sil='',glow=0,glowC='#ffb13d';
+let hush=false,sil='',glow=0,glowC='#ffb13d';
 const RGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const LIGHT={day:['#fff4c8',.42,[1,1,1]],dawn:['#ffc48f',.55,[1,.93,.93]],dusk:['#ffab52',.68,[.93,.84,.88]],night:['#a9c4ff',.55,[.74,.78,.98]]};
 let face=1,px=0,tx=0,step2=0;
 function stampLayer(P,key,flip,at){
-  if(key!==palKey){palKey=key;memo=new Map();pal=[...new Set([...Object.values(P).flat(),S.wing?look('wild',S.wing).n:'#5cc0b4','#160a1c','#ffffff','#7a1030','#173a55','#256a80','#5cc0b4','#ffe45c'])].filter(h=>h[0]==='#').map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))}
+  if(key!==palKey){palKey=key;memo=new Map();pal=[...new Set([...Object.values(P).flat(),look('wild',S.wing,S.kind).n,'#160a1c','#ffffff','#7a1030','#173a55','#256a80','#5cc0b4','#ffe45c'])].filter(h=>h[0]==='#').map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))}
   const im=g.getImageData(0,0,W,HH),d=im.data,a=new Uint8Array(W*HH);
   for(let i=0,q=0;q<a.length;i+=4,q++){
     if(d[i+3]<128){d[i+3]=0;continue}
@@ -499,7 +626,7 @@ function stampLayer(P,key,flip,at){
   const[lc,lk,am]=LIGHT[S.place==='moon'?'night':phase()],L=RGB(glow>0?glowC:lc),k=glow>0?.75:lk,o=flip?-1:1,sc=sil&&RGB(sil);
   for(let q=W;q<a.length;q++)if(a[q]){const i=q*4;if(sc){d[i]=sc[0];d[i+1]=sc[1];d[i+2]=sc[2];continue}
     const edge=!a[q-W]||!a[q-W+o]||!a[q+o]&&!a[q-W*2+o];for(let j=0;j<3;j++){const v=d[i+j]*(glow>0?1:am[j]);d[i+j]=edge?v+(L[j]-v)*k:v}}
-  g.putImageData(im,0,0);if(at!=null){const m=Math.round(W/2+10);cx.save();if(flip){cx.translate(at+m,0);cx.scale(-1,1);mouth=[at+m-mouth[0],mouth[1]]}else{cx.translate(at-m,0);mouth=[mouth[0]+at-m,mouth[1]]}cx.drawImage(lay,0,0);cx.restore()}else cx.drawImage(lay,0,0);
+  g.putImageData(im,0,0);if(hush)return;if(at!=null){const m=Math.round(W/2+10);cx.save();if(flip){cx.translate(at+m,0);cx.scale(-1,1);mouth=[at+m-mouth[0],mouth[1]]}else{cx.translate(at-m,0);mouth=[mouth[0]+at-m,mouth[1]]}cx.drawImage(lay,0,0);cx.restore()}else cx.drawImage(lay,0,0);
 }
 
 /* ---------- particles ---------- */
@@ -507,10 +634,24 @@ let bits=[],wob=0,flash=0;
 const cen=()=>Math.round(W/2+10*(1-Math.min(1,Math.abs(px)/20))+px);
 const glint=()=>Math.round(W*(hash((S.day+S.place).split('').reduce((a,c)=>a*7%9973+c.charCodeAt(0),1))>.5?.14:.86));
 function burst(s,n=5){for(let i=0;i<n;i++)bits.push({s,x:cen()+rnd()*50-22,y:GY-40-rnd()*40,vx:rnd()*16-8,vy:-18-rnd()*16,life:1.4+rnd()*.6})}
-function puff(P){const pw=stageOf(S.age);for(let i=0;i<2+pw*2;i++)bits.push({c:P.f,x:mouth[0],y:mouth[1],vx:face*(38+pw*14+rnd()*26),vy:-34-pw*16+rnd()*24,life:.45+rnd()*.35,max:.8,r:1+pw*.8})}
+let patch=null;
+function breathe(P,x,y,a,v,n){ // one puff of an element, thrown at angle a
+  const c=Math.cos(a),q=Math.sin(a);for(let i=0;i<n;i++){const j=(rnd()-.5)*.3,k=v*(.75+rnd()*.5),vx=(c-q*j)*k,vy=(q+c*j)*k;
+    if(P.k==='fish')bits.push({c:['#ffffff','#8ff0ea','#4aa3e0'],x,y,vx,vy,a:95,life:.6+rnd()*.4,max:1,r:.9,drip:1});
+    else if(P.k==='berry')bits.push(rnd()<.45?{w:'#c9b8ff',x,y,vx:vx*.8,vy:vy*.8,life:.5+rnd()*.5}:{c:['#ffffff','#dff4ff','#a9c4ff'],x,y,vx,vy,life:.45+rnd()*.4,max:.85,r:1.7});
+    else if(P.k==='meat')bits.push(rnd()<.3?{c:['#6b4a78','#4a3358','#2a1b38'],x,y,vx:vx*.5,vy:vy*.5-20,life:.6+rnd()*.4,max:1,r:.8}:{c:['#fff3b0','#ff8a34','#ee2f3f'],x,y,vx,vy,a:130,life:.7+rnd()*.4,max:1.4,r:2});
+    else bits.push({c:P.f,x,y,vx,vy,a:-30,life:.45+rnd()*.35,max:.8,r:1.8})}}
+function puff(P){const w=stageOf(S.age),a=-.8;breathe(P,mouth[0],mouth[1],face<0?Math.PI-a:a,(P.k==='fish'||P.k==='meat'?95:62)+w*20,1+w);patch={k:P.k||'',x:clamp(cen()+face*(58+w*6),16,W-16),t:7}}
+function drawPatch(dt,t){ // what the breath leaves on the ground
+  if(!patch||(patch.t-=dt)<0)return;const{k,x,t:l}=patch,w=Math.round(16*Math.min(1,l,(7-l)*3)),q=calm?0:t;
+  if(k==='fish'){dot(x-w,GY+2,'#2f8fb8',w*2,4);dot(x-w+2,GY+1,'#4fbccd',w*2-4,2);const r=(q*9)%w|0;dot(x-r,GY+3,'#d8fbff',2,1);dot(x+r,GY+3,'#d8fbff',2,1)}
+  else if(k==='berry')for(let i=-3;i<=3;i++){const h=Math.round((13-Math.abs(i)*3+(i&1)*4)*w/16);for(let j=0;j<h;j++){const r=Math.max(1,(h-(h-j))*.28)|0;dot(x+i*5-r,GY+4-h+j,j%3?'#bfe4ff':'#ffffff',r+1,1);dot(x+i*5,GY+4-h+j,'#7fa6e0',r,1)}}
+  else if(k==='meat'){dot(x-w,GY+1,'#2a1b38',w*2,5);for(let i=-w+2;i<w-2;i+=2)dot(x+i,GY+2+Math.abs(Math.sin(i*.9))*3,Math.sin(q*3+i)>0?'#ffb13d':'#ee2f3f',2,1);if(rnd()<dt*6)bits.push({c:['#ffd84f','#ff8a34','#9c1f2e'],x:x+rnd()*w*2-w,y:GY,vx:rnd()*20-10,vy:-30-rnd()*20,a:90,life:.8,max:.8,r:.8})}
+  else for(let i=-2;i<=2;i++){const h=(9-Math.abs(i)*2)*w/16*(1+Math.sin(q*9+i*2)*.25);['#ee4b35','#ffb13d','#fff3b0'].forEach((c,n)=>{const m=h*(1-n*.3);for(let j=0;j<m;j++)dot(x+i*6-(1-j/m)*(3-n),GY+3-j,c,Math.max(1,(1-j/m)*(6-n*2)|0),1)})}
+}
 function drawBits(dt){
   bits=bits.filter(b=>(b.life-=dt)>0).slice(-260);
-  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;
+  for(const b of bits){b.vy+=(b.a||0)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.drip&&b.y>GY+3)b.life=0;
     if(b.f){cx.fillStyle='#fff';cx.fillRect(Math.round(b.x),Math.round(b.y),b.vy>34?2:1,b.vy>34?2:1)}
     else if(b.o){const x=Math.round(b.x+Math.sin(b.life*7)*2),y=Math.round(b.y);cx.fillStyle='#d8fbff';cx.fillRect(x,y-1,2,1);cx.fillRect(x,y+2,2,1);cx.fillRect(x-1,y,1,2);cx.fillRect(x+2,y,1,2)}
     else if(b.w){const x=Math.round(b.x),y=Math.round(b.y),z=b.life>.5||b.life<.2?1:2;cx.fillStyle='#fff';cx.fillRect(x-z,y,z*2+1,1);cx.fillRect(x,y-z,1,z*2+1);cx.fillStyle=b.w;cx.fillRect(x,y,1,1)}
@@ -521,12 +662,13 @@ function drawBits(dt){
 /* ---------- acting ---------- */
 let roam=null,gaze=null,touched=Date.now(),away=S?Date.now()-S.last:0;
 const up=()=>S?.hatched&&!S.stone&&!S.asleep&&!S.sick;
-function takeoff(hold){if(!up()||G||trip||roam||evo)return;quiz=null;anim=null;bits=[];roam={t:0,hold,x:W/2,y:GY*.3};px=tx=0}
+function takeoff(hold){if(!up()||G||trip||roam||evo||Q)return;quiz=null;anim=null;bits=[];roam={t:0,hold,x:W/2,y:GY*.3};px=tx=0}
 function callDown(then){if(!roam)return;if(then)roam.then=then;if(!roam.down){roam.down=roam.t;roam.fx=roam.x;roam.fy=roam.y;tune([784,988],.08,'triangle')}}
 function greet(){
   const h=away/H,hr=new Date().getHours(),n=nm();away=0;petT=1.6;burst('heart',h>8?6:3);tune([523,659,784]);
   tell(h>30?`${n} circled up there until it saw you.`:h>6?(hr<11?`Good morning! ${n} saw you wake up.`:hr>18?`${n} waited up for you.`:`${n} spotted you from the clouds.`):`${n} saw you and came straight down.`,4.5);
 }
+const trail=(P,x,y,k)=>{if(P.k&&!calm&&rnd()<.5)bits.push(P.k==='berry'?{w:P.h,x:x+rnd()*10-5,y:y+rnd()*8-4,vx:0,vy:8,life:.8}:{c:P.f,x,y:y+rnd()*8-4,vx:rnd()*6-3,vy:6,a:P.k==='fish'?60:0,life:.7,max:.7,r:k*.9})};
 function roaming(dt,P,st,key,now){
   roam.t+=dt;const t=roam.t;let x,y,k,rot=0,left;
   if(!roam.down){
@@ -534,8 +676,9 @@ function roaming(dt,P,st,key,now){
     roam.x=x;roam.y=y;roam.k=k;roam.left=left;if(!roam.hold&&t>3.4)callDown();
   }else{
     const d=t-roam.down,q=clamp((d-.55)/1.25,0,1),e=q*q*(3-2*q);x=mix(roam.fx,W/2+10,e);y=mix(roam.fy,GY-34,e)+Math.sin(q*3.14)*8;k=mix(roam.k,1.15,e);left=q<.05?roam.left:roam.fx>W/2+10;rot=q>0&&q<.8?.3:-.15;
-    if(q>=1){const f=roam.then;roam=null;face=1;bow=.5;for(let i=0;i<14;i++)bits.push({c:['#fff','#d8c8c0','#a08c90'],x:cen()+rnd()*70-35,y:GY,vx:rnd()*50-25,vy:-rnd()*14,life:.6,max:.6,r:1.6});if(away)greet();else petT=.8;touched=Date.now();if(f)ACT[f]();ui();return}
+    if(q>=1){const f=roam.then;roam=null;face=1;bow=.5;for(let i=0;i<14;i++)bits.push({c:i%2&&P.k?P.f:['#fff','#d8c8c0','#a08c90'],x:cen()+rnd()*70-35,y:GY,vx:rnd()*70-35,vy:-rnd()*30,a:40,life:.7,max:.7,r:1.6});if(away)greet();else petT=.8;touched=Date.now();if(f)ACT[f]();ui();return}
   }
+  trail(P,x,y,k);drawBits(dt);
   g.clearRect(0,0,W,HH);const m=Math.round(W/2+10);flyer(m,y,st,.5+Math.sin(now*(roam.down?15:7))*.5,rot,P,k);stampLayer(P,key,left,Math.round(x));
   if(roam.down&&t-roam.down<.7){cx.fillStyle='#160a1c';const a=Math.round(x+(left?-24:24)*k),b=Math.round(y-34*k);cx.fillRect(a-2,b-1,6,14);cx.fillStyle='#ffd84f';cx.fillRect(a,b+1,2,7);cx.fillRect(a,b+10,2,2)}
 }
@@ -553,7 +696,7 @@ const MOMENTS=[
  ['It can see itself in a puddle.','Tell it it is pretty','kind','It already knew.','Splash','bold','You are both soaked.'],
  ['A knight is lost and asks the way.','Give directions','kind','The knight sent a thank-you note.','Sneeze fire','bold','The knight found the way fast.']];
 const nature=()=>{const n=S.bold+S.kind,d=S.bold-S.kind;return n<2?'Still forming':d>1?'Bold':d<-1?'Gentle':'Cheeky'};
-const idle=()=>S.hatched&&!S.stone&&!S.asleep&&!S.sick&&!G&&!trip&&!roam&&!evo&&!anim&&!quiz&&!note&&!document.hidden&&!document.querySelector('dialog[open]');
+const idle=()=>S.hatched&&!S.stone&&!S.asleep&&!S.sick&&!G&&!trip&&!roam&&!evo&&!Q&&!anim&&!quiz&&!note&&!document.hidden&&!document.querySelector('dialog[open]');
 function moment(){S.moment=Date.now();const m=MOMENTS[rnd()*MOMENTS.length|0];tune([523,0,659],.12,'triangle');
   ask(m[0],[0,3].map(i=>[m[1+i],()=>{S[m[2+i]]++;S.joy=clamp(S.joy+8);petT=1.2;tell(m[3+i],5);burst(i?'star':'heart',4);acted()}]))}
 function guess(n=0,hit=0){
@@ -565,7 +708,7 @@ const tell=(m,s=3.5)=>{note=m;noteT=s;ui()};
 const nm=()=>S.name||'Your dragon';
 const play=(k,d,x)=>{anim={k,t:0,d,x}};
 function can(){
-  if(!ready||trip||evo)return false;
+  if(!ready||trip||evo||Q)return false;
   if(roam){callDown();return false}
   if(quiz){quiz=null;ui()}clearTimeout(guessT);
   if(!S.hatched){tell('First it has to hatch. Tap the egg.');return false}
@@ -579,7 +722,7 @@ const ACT={
  fly(){if(!can())return;if(S.energy<12)return tell('Too tired to fly. Let it sleep.');
   G={y:HH*.4,v:-60,x:0,t:0,score:0,rocks:[],gems:[],next:W*.9,flap:0,over:false};bits=[];tune([392,523,659]);ui()},
  wash(){if(!can())return;S.clean=100;S.poop=0;S.joy=clamp(S.joy+4);play('wash',2.4);tell('Squeaky clean, every scale.');tune([880,988,1175,988,1175],.1,'sine');did('wash')},
- fire(){if(!can())return;if(S.energy<5)return tell('Not a spark left. Let it sleep.');S.energy=clamp(S.energy-3);S.joy=clamp(S.joy+3);play('fire',1.7);tell(['A proud little spark!','Whoosh! Getting good at that.','Stand well back.','The mountain remembers this one.'][stageOf(S.age)]);tune([160,140,120,100,90,80],.13,'sawtooth');did('fire')},
+ fire(){if(!can())return;if(S.energy<5)return tell('No breath left. Let it sleep.');S.energy=clamp(S.energy-3);S.joy=clamp(S.joy+3);play('fire',1.7);tell(['A proud little puff!','Whoosh! Getting good at that.','Stand well back.','The mountain remembers this one.','Somewhere, a legend just got longer.'][stageOf(S.age)]);tune([160,140,120,100,90,80],.13,'sawtooth');did('fire')},
  go(){if(!can())return;if(S.sick)return tell('Too sick to travel. Medicine first.');if(S.energy<8)return tell('Too tired to travel. Let it sleep.');
   document.querySelectorAll('#places button').forEach(b=>{const k=b.dataset.k;b.disabled=k===S.place||k==='moon'&&stageOf(S.age)<2;b.querySelector('small').textContent=k===S.place?'You are here':PLACE[k][1]});$('dGo').showModal()},
  sleep(){
@@ -596,10 +739,11 @@ function feed(f){
   tell(f==='chili'?'Its ears are smoking. It wants another.':['Gone in three bites.','It licks its own nose.','Crunch. Crunch. Gulp.'][rnd()*3|0]);tune([220,0,196,0,220,0,330],.16);did(f);
 }
 function patAt(x,y){
-  if(!ready||trip||evo)return;
+  if(!ready||trip||evo||Q)return;
   touched=Date.now();if(roam&&up())return callDown();
   if(G){if(!G.over){G.v=-88;G.flap=1;tune([520],.05)}return}
   if(!S.hatched){
+    if(!S.kind)return pick();
     S.warm++;wob=1;tune([200+S.warm*30],.06);
     if(S.warm>=14){S.hatched=true;S.last=Date.now();S.woke=Date.now();S.moment=Date.now()-4*H+4e5;S.seen=0;evolve(-1,()=>{tell('It hatched! It thinks you are its parent.',6);setTimeout(()=>openWho(),1700)})}
     acted();return}
@@ -613,9 +757,9 @@ const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.widt
 const onBody=(x,y)=>{const k=STAGE[stageOf(S.age)].s;return Math.abs(x-cen())<62*k&&y>GY-130*k&&y<=GY+4};
 const look2=e=>{const[x,y]=at(e);gaze={x,y,until:performance.now()/1000+4}};
 addEventListener('pointermove',look2);addEventListener('pointerdown',e=>{look2(e);touched=Date.now()},true);
-cv.addEventListener('pointerdown',e=>{last=at(e);stroke=0;try{cv.setPointerCapture(e.pointerId)}catch{}patAt(...last)});
-cv.addEventListener('pointermove',e=>{if(!last||!S?.hatched||S.asleep||S.stone||G||trip||roam)return;const q=at(e);stroke+=Math.hypot(q[0]-last[0],q[1]-last[1]);last=q;if(onBody(...q)){petT=.6;if(stroke>26){stroke=0;patAt(...q)}}});
-for(const k of['pointerup','pointercancel'])cv.addEventListener(k,()=>last=null);
+cv.addEventListener('pointerdown',e=>{if(Q){Q.aim=at(e);try{cv.setPointerCapture(e.pointerId)}catch{}return}last=at(e);stroke=0;try{cv.setPointerCapture(e.pointerId)}catch{}patAt(...last)});
+cv.addEventListener('pointermove',e=>{if(Q){if(Q.aim)Q.aim=at(e);return}if(!last||!S?.hatched||S.asleep||S.stone||G||trip||roam)return;const q=at(e);stroke+=Math.hypot(q[0]-last[0],q[1]-last[1]);last=q;if(onBody(...q)){petT=.6;if(stroke>26){stroke=0;patAt(...q)}}});
+for(const k of['pointerup','pointercancel'])cv.addEventListener(k,()=>{last=null;if(Q)Q.aim=null});
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!document.querySelector('dialog[open]')&&(G||e.target===document.body)){e.preventDefault();patAt(cen(),GY-40)}});
 const poopAt=i=>[W*.12,W*.88,W*.2,W*.8][i]|0;
 
@@ -641,22 +785,72 @@ function land(){
   tell(n?`${n} gem${n>1?'s':''} caught${rec?', a new record!':`. Best is ${S.best}.`}`:'A bumpy landing. It wants another go.',5);
 }
 
+/* ---------- smash game: a toy fortress made of loose pixels ---------- */
+let Q=null;
+const MAT=['','#b9b2c4','#8d859e','#a5673a','#d6453f','#ffd84f','#ff8fb0','#ff8a34','#bfe4ff','#6d6480','#7b4526','#f4efe2'].map(c=>c?RGB(c):0),WOODY={3:1,4:1,6:1,10:1};
+function build(){
+  const w=Math.min(Math.round(W*.56),150),h=Math.min(GY-46,120),c=new Uint8Array(w*h),R=(x,y,a,b,m)=>{for(let j=0;j<b;j++)for(let i=0;i<a;i++){const X=Math.round(x+i),Y=h-1-Math.round(y+j);if(X>=0&&X<w&&Y>=0&&Y<h)c[Y*w+X]=typeof m==='function'?m(i,j):m}},
+    brick=(i,j)=>j%5===0||(i+(j/5|0)%2*4)%8===0?2:1,plank=(i,j)=>j%4===0?10:3,roof=(x,y,a,m=4)=>{for(let j=0;j<a*.75;j++){const k=a/2*(1-j/(a*.75));R(x+a/2-k,y+j,k*2,1,m)}},k=['castle','ship','golem'][rnd()*3|0],u=w/100,v=h/110;
+  if(k==='castle'){R(6*u,0,88*u,34*v,brick);for(let i=0;i<9;i++)R((8+i*10)*u,34*v,5*u,5*v,1);[[2,62],[78,56],[36,78]].forEach(([x,t],n)=>{R(x*u,0,(n>1?28:20)*u,t*v,brick);for(let i=0;i<3;i++)R((x+1+i*(n>1?10:7))*u,t*v,4*u,4*v,2);roof((x-2)*u,(t+4)*v,(n>1?32:24)*u);R((x+(n>1?12:8))*u,(t-20)*v,4*u,8*v,5);R((x+(n>1?14:10))*u,(t+4)*v+(n>1?24:18)*u,1,9*v,10);R((x+(n>1?15:11))*u,(t+8)*v+(n>1?24:18)*u,8*u,4*v,6)});R(42*u,0,16*u,20*v,plank)}
+  else if(k==='ship'){for(let j=0;j<26*v;j++){const o=(1-j/(26*v))*16*u;R(4*u+o,j,92*u-o*1.6,1,i=>j%5?3:10)}R(4*u,26*v,20*u,14*v,plank);R(80*u,26*v,16*u,8*v,plank);for(let i=0;i<4;i++)R((26+i*14)*u,12*v,6*u,6*v,5);[[30,80],[62,92]].forEach(([x,t])=>{R(x*u,20*v,3*u,(t-20)*v,10);for(let j=0;j<30*v;j++)R((x-14)*u+Math.sin(j/(30*v)*3.1)*4,(t-40)*v+j,30*u,1,j%9<4?11:4);R((x+3)*u,(t-5)*v,10*u,5*v,6)})}
+  else{R(20*u,0,18*u,26*v,brick);R(62*u,0,18*u,26*v,brick);R(18*u,26*v,64*u,40*v,brick);R(4*u,24*v,14*u,40*v,brick);R(82*u,24*v,14*u,40*v,brick);R(30*u,66*v,40*u,32*v,brick);[36,54].forEach(x=>{R(x*u,82*v,10*u,7*v,9);R((x+3)*u,83*v,4*u,5*v,5)});R(38*u,71*v,24*u,4*v,9);for(let i=0;i<4;i++)R((40+i*6)*u,72*v,3*u,3*v,11);R(42*u,40*v,16*u,14*v,4);R(45*u,43*v,10*u,8*v,5);for(let i=0;i<5;i++)R((24+i*11)*u,64*v,7*u,4*v,3)}
+  const art=document.createElement('canvas');art.width=w;art.height=h;const f=held({c,w,h});c.forEach((m,i)=>{if(!f[i])c[i]=0});
+  return{k,w,h,c,ox:W-w-3,oy:GY-h+3,n:c.reduce((a,b)=>a+(b>0),0),art}}
+function held({c,w,h}){const f=new Uint8Array(c.length),q=[];for(let x=0;x<w;x++){const i=(h-1)*w+x;if(c[i]){f[i]=1;q.push(i)}}
+  while(q.length){const i=q.pop(),x=i%w;for(const n of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(n>=0&&n<c.length&&c[n]&&!f[n]){f[n]=1;q.push(n)}}return f}
+function siege(){Q={...build(),t:25,aim:null,sh:[],cool:0,sup:0,tick:0,shake:0,pct:0,said:0};bits=[];px=tx=0;face=1;quiz=null;note='';tune([196,196,262,196,294],.13);ui()}
+const cellAt=(x,y)=>{x=Math.floor(x-Q.ox);y=Math.floor(y-Q.oy);return x>=0&&x<Q.w&&y>=0&&y<Q.h?y*Q.w+x:-1};
+function strike(X,Y,K){ // where a breath lands, by element
+  const{c,w,h}=Q,x0=Math.floor(X-Q.ox),y0=Math.floor(Y-Q.oy),R={fish:4,berry:6,meat:9}[K]||4,hit=c[y0*w+x0];
+  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const d=x*x+y*y,a=x0+x,b=y0+y;if(d>R*R||a<0||a>=w||b<0||b>=h)continue;const i=b*w+a;if(!c[i])continue;
+    if(K==='fish'){if(rnd()<.55){c[i]=0;if(rnd()<.12)bits.push({c:['#fff','#8ff0ea','#4aa3e0'],x:X+x,y:Y+y,vx:20+rnd()*50,vy:-rnd()*50,a:150,life:.7,max:.7,r:.8})}}
+    else if(K==='berry'){if(hit===8){if(rnd()<.85){c[i]=0;if(rnd()<.14)bits.push({w:'#a9c4ff',x:X+x,y:Y+y,vx:rnd()*60-20,vy:-rnd()*50,a:130,life:.8})}}else c[i]=8}
+    else if(K==='meat'){if(d<R*R*.6||rnd()<.4)c[i]=0;else if(rnd()<.7)c[i]=7}
+    else if(rnd()<.8)c[i]=7}
+  if(K==='meat'){Q.shake=.25;for(let i=0;i<9;i++)bits.push({c:['#fff3b0','#ff8a34','#6b4a78'],x:X,y:Y,vx:rnd()*110-55,vy:rnd()*-80,a:150,life:.6,max:.6,r:1.6});tune([90,60],.05,'sawtooth')}
+}
+function sieging(dt,P,st,key,now){
+  const{c,w,h}=Q,K=P.k||'';Q.t-=dt;Q.shake=Math.max(0,Q.shake-dt);
+  // breath
+  const X0=Math.round(W*.235),s2={...st,s:st.s*Math.min(.66,W/280)},on=Q.aim&&Q.t>0;let ang=0;
+  if(on){const dx=Q.aim[0]-mouth[0],dy=Q.aim[1]-mouth[1],lob=K==='meat'?-Math.abs(dx)*.32:K==='fish'?-Math.abs(dx)*.1:0;ang=Math.atan2(dy+lob,Math.max(8,dx));Q.cool-=dt;
+    if(Q.cool<=0){Q.cool=K==='meat'?.17:.035;const v=K==='meat'?190:K==='fish'?250:200,j=(rnd()-.5)*.1;Q.sh.push({x:mouth[0],y:mouth[1],vx:Math.cos(ang+j)*v,vy:Math.sin(ang+j)*v,a:K==='meat'?170:K==='fish'?60:0,l:1.6});if(rnd()<.35)tune([K==='fish'?900+rnd()*300:K==='berry'?1300+rnd()*600:90+rnd()*50],.05,K==='berry'?'sine':'sawtooth')}}
+  Q.sh=Q.sh.filter(b=>{for(let n=0;n<4;n++){b.vy+=b.a*dt/4;b.x+=b.vx*dt/4;b.y+=b.vy*dt/4;const i=cellAt(b.x,b.y);if(i>=0&&c[i]){strike(b.x,b.y,K);return false}}return(b.l-=dt)>0&&b.x<W+5&&b.y<GY+3});
+  // burning, freezing and falling
+  Q.tick+=dt;let left=0;
+  while(Q.tick>.03){Q.tick-=.03;
+    for(let i=0;i<c.length;i++){const m=c[i];if(m===7){if(rnd()<.075){c[i]=0;if(rnd()<.05)bits.push({c:['#ffd84f','#ff8a34','#6d6480'],x:Q.ox+i%w,y:Q.oy+(i/w|0),vx:rnd()*10-5,vy:-22-rnd()*20,life:.8,max:.8,r:.8})}else if(rnd()<.3){const n=i+[1,-1,w,-w][rnd()*4|0],q=c[n];if(q&&q!==7&&q!==8&&rnd()<(WOODY[q]?.6:.16))c[n]=7}}}
+    if(++Q.sup%2===0)Q.f=held(Q);
+    if(Q.f)for(let r=0;r<2;r++)for(let i=c.length-w-1;i>=0;i--)if(c[i]&&!Q.f[i]){if(!c[i+w]){c[i+w]=c[i];c[i]=0}else if(Q.f[i+w]){if(rnd()<.6){c[i]=0;if(rnd()<.04)bits.push({c:['#d8d0dc','#b9b2c4','#8d859e'],x:Q.ox+i%w,y:Q.oy+(i/w|0),vx:rnd()*30-15,vy:-rnd()*16,life:.7,max:.7,r:1.4})}else Q.f[i]=1}}}
+  const im=new ImageData(w,h),d=im.data;for(let i=0;i<c.length;i++){const m=c[i];if(!m)continue;left++;let q=MAT[m];if(m===7)q=[[255,243,176],[255,177,61],[238,75,53]][rnd()*3|0];const j=i*4,e=!c[i-w]?1.12:!c[i+1]?1.05:!c[i-1]?.82:1;d[j]=q[0]*e;d[j+1]=q[1]*e;d[j+2]=q[2]*e;d[j+3]=255}
+  Q.pct=Math.round((1-left/Q.n)*100);Q.art.getContext('2d').putImageData(im,0,0);
+  const sk=Q.shake&&!calm?Math.round((rnd()-.5)*5):0;shade(Q.ox+w/2,w*.5);cx.drawImage(Q.art,Q.ox+sk,Q.oy+(sk>>1));
+  shade(X0-8,44*s2.s);if(on){glow=1;glowC=K==='fish'?'#8ff0ea':P.f[1]}g.clearRect(0,0,W,HH);
+  dragon(Math.round(W/2+10),GY+3,s2,{sleep:0,wing:on?1.04:.8,eye:Q.pct>95?'happy':'open',open:on?1:0,tilt:clamp(ang,-.9,.5),flap:on&&!calm?Math.sin(now*14)*.05:0},P,now);stampLayer(P,key,false,X0);
+  for(const b of Q.sh){if(K==='berry')dot(b.x-2,b.y,'#fff',5,1),dot(b.x,b.y-2,'#fff',1,5),dot(b.x-1,b.y-1,'#a9c4ff',3,3);else{const f=K==='fish'?['#4aa3e0','#8ff0ea','#ffffff']:K==='meat'?['#9c1f2e','#ff8a34','#fff3b0']:[P.f[2],P.f[1],P.f[0]],z=K==='meat'?4:3;dot(b.x-z,b.y-z,f[0],z*2,z*2);dot(b.x-z+1,b.y-z+1,f[1],z*2-2,z*2-2);dot(b.x-1,b.y-1,f[2],2,2)}}
+  drawBits(dt);
+  if(Math.ceil(Q.t*2)!==Q.said){Q.said=Math.ceil(Q.t*2);ui()}
+  if(Q.t<=0||Q.pct>=97){const n=Q.pct>=97?100:Q.pct,rec=n>S.burnt;Q=null;S.burnt=Math.max(S.burnt,n);S.joy=clamp(S.joy+8+n*.25);S.energy=clamp(S.energy-10);S.food=clamp(S.food-4);flash=n===100?1:0;if(n>50)burst('star',n/12|0);tune(n===100?[262,330,392,523,659,784]:[330,392,523],.12);
+    if(n>=40)did('raze');else acted();tell(n===100?'Nothing left! It is so proud of itself.':`${n}% wrecked${rec?', a new record!':`. Best is ${S.burnt}%.`}`,5)}
+}
+
 /* ---------- main loop ---------- */
 let prev=performance.now(),acc=0;
 function frame(ts){
   requestAnimationFrame(frame);
-  const dt=Math.min(.1,(ts-prev)/1000);if(dt<(G?.015:.045))return;prev=ts;const now=ts/1000;
+  const dt=Math.min(.1,(ts-prev)/1000);if(dt<(G||Q?.015:.045))return;prev=ts;const now=ts/1000;
   if(!S)return;fxT=now;glow=Math.max(0,glow-dt*2);
   scenery();cx.drawImage(bg,0,0);alive(now);
   if(noteT>0&&(noteT-=dt)<=0){note='';ui()}
   wob=Math.max(0,wob-dt*2);
-  const st=STAGE[stageOf(S.age)],key=S.stone?'stone':S.form+S.wing,P=S.stone?BREED.stone:look(S.form,S.wing);
+  const st=STAGE[stageOf(S.age)],key=(S.stone?'stone':S.form)+S.wing+S.kind,P=look(S.stone?'stone':S.form,S.wing,S.kind);
   if(evo)evolving(dt,P,key,st);
+  else if(Q)sieging(dt,P,st,key,now);
   else if(G){flight(dt,P,st,now,key)}
   else if(roam&&up())roaming(dt,P,st,key,now);
   else if(trip){trip.t+=dt;const k=trip.t;if(k>1.3&&S.place!==trip.to){S.place=trip.to;px=tx=0;face=1;acted()}
     const a=k<1.3?k/1.3:(k-1.3)/1.3,x=k<1.3?mix(W/2,W+45,a*a):mix(-45,W/2,1-(1-a)**2),y=k<1.3?mix(GY-34,34,a):mix(34,GY-34,a*a);
-    g.clearRect(0,0,W,HH);flyer(x,y,st,.55+Math.sin(now*11)*.45,k<1.3?-.28:.16,P);stampLayer(P,key);
+    trail(P,x,y,1);drawBits(dt);g.clearRect(0,0,W,HH);flyer(x,y,st,.55+Math.sin(now*11)*.45,k<1.3?-.28:.16,P);stampLayer(P,key);
     if(k>=2.6){trip=null;const n=trips();tell(`${PLACE[S.place][0]}! ${S.did['dig-'+S.place]?'It knows this place.':'Something glints over there.'}`,5);if(n>(S.did.trip||0)){S.joy=clamp(S.joy+8);did('trip',n-(S.did.trip||0))}else acted()}}
   else{
     // hoard lies around the dragon
@@ -684,7 +878,7 @@ function frame(ts){
       const hop=moving&&!calm?Math.abs(Math.sin(step2*8))*5:0;
       if(!moving&&!anim&&petT<=0&&gaze&&now<gaze.until&&up()){const dx=gaze.x-cen(),dy=gaze.y-(GY-85*st.s);if(!quiz&&Math.abs(dx)>30)face=Math.sign(dx);o.tilt=clamp(Math.atan2(dy,Math.max(30,Math.abs(dx)))*.6,-.5,.45);if(Math.random()>.02)o.eye='open'}
       if(petT>0){petT-=dt;o.eye='happy';o.tilt=-.22+(calm?0:Math.sin(now*5)*.05);o.wing=.95}
-      shade(cen()-14*face*st.s,52*st.s*(1-hop*.03));if(o.fire)glow=1,glowC=P.f[1];
+      shade(cen()-14*face*st.s,52*st.s*(1-hop*.03));if(o.fire)glow=1,glowC=P.k==='fish'?'#8ff0ea':P.f[1];
       dragon(Math.round(W/2+10),GY+3-hop,st,o,P,S.stone?0:now);
       stampLayer(P,key,face<0,cen());
       if(!S.did['dig-'+S.place]&&!S.stone){const x=glint(),y=GY+2,q=Math.floor(now*3)%3;cx.fillStyle='#fff';cx.fillRect(x,y-3-q,1,7+q*2);cx.fillRect(x-3-q,y,7+q*2,1);cx.fillStyle='#ffd84f';cx.fillRect(x-1,y-1,3,3);
@@ -699,6 +893,7 @@ function frame(ts){
       if(S.asleep&&rnd()<dt*.8)bits.push({s:'zed',x:mouth[0]-4,y:mouth[1]-14,vx:5,vy:-11,life:2.4});
       if(!S.asleep&&!S.stone&&!S.sick&&S.joy>75&&rnd()<dt*.12)bits.push({s:'note',x:mouth[0],y:mouth[1]-14,vx:7,vy:-13,life:1.8});
     }
+    drawPatch(dt,now);
     if(S.place==='frost'&&!calm&&rnd()<dt*W/9)bits.push({f:1,x:rnd()*W,y:0,vx:-6+rnd()*8,vy:26+rnd()*16,life:HH/26});
     drawBits(dt);
   }
@@ -712,16 +907,17 @@ function frame(ts){
   $('panel').style.backgroundImage=`url(${t.toDataURL()})`}
 const TINT={food:'#ff9a3d',joy:'#ff8fb0',energy:'#ffd84f',clean:'#6fdcf0',health:'#7fd86a'};
 $('bars').innerHTML=BARS.map(([k,t])=>`<div>${t}<div class="bar" style="--c:${TINT[k]}" role="meter" aria-label="${t}" aria-valuemin="0" aria-valuemax="100" id="b-${k}"><i></i></div></div>`).join('');
-[['feed','Feed','meat'],['go','Go','globe'],['play','Play','play'],['wash','Wash','wash'],['fire','Fire','fire'],['sleep','Sleep','moon']].forEach(([k,t,i])=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=t;b.id='a-'+k;b.append(icon(i),s);b.onclick=()=>{if(G||trip||evo)return;touched=Date.now();if(roam&&up())return callDown(k);ACT[k]()};$('acts').append(b)});
-for(const k in FOODS){const b=document.createElement('button'),[t,d,f]=FOODS[k];b.innerHTML=`<b>${t}</b><small>${d}<br>${f} breed</small>`;b.prepend(icon(k));b.onclick=()=>feed(k);$('foods').append(b)}
+[['feed','Feed','meat'],['go','Go','globe'],['play','Play','play'],['wash','Wash','wash'],['fire','Fire','fire'],['sleep','Sleep','moon']].forEach(([k,t,i])=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=t;b.id='a-'+k;b.append(icon(i),s);b.onclick=()=>{if(G||trip||evo||Q)return;touched=Date.now();if(roam&&up())return callDown(k);ACT[k]()};$('acts').append(b)});
+for(const k in FOODS){const b=document.createElement('button'),[t,d,f]=FOODS[k];b.innerHTML=`<b>${t}</b><small>${d}<br>${f} element</small>`;b.prepend(icon(k));b.onclick=()=>feed(k);$('foods').append(b)}
 $('gFly').prepend(icon('ruby'));$('gFly').onclick=()=>{$('dPlay').close();ACT.fly()};
+$('gRaze').prepend(icon('town'));$('gRaze').onclick=()=>{$('dPlay').close();if(!can())return;if(S.energy<12)return tell('Too tired to smash. Let it sleep.');siege()};
 $('gGuess').prepend(icon('note'));$('gGuess').onclick=()=>{$('dPlay').close();if(!can())return;if(S.energy<5)return tell('Too tired to play. Let it sleep.');guess()};
 for(const k in PLACE){const b=document.createElement('button');b.dataset.k=k;b.innerHTML=`<b>${PLACE[k][0]}</b><small></small>`;b.prepend(icon(PLACE[k][2]));b.onclick=()=>{$('dGo').close();if(!can())return;trip={t:0,to:k};bits=[];S.energy=clamp(S.energy-4);tell('Hold on tight.',2.4);tune([330,392,494,587],.12,'triangle')};$('places').append(b)}
 document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})});
 const days=()=>Math.floor(S.age/DAY);
 function mood(){
   const n=nm();
-  if(!S.hatched)return S.warm?S.warm<8?'Something moved in there.':'Cracks! Keep going.':'An egg, still warm. Tap it.';
+  if(!S.hatched)return S.warm?S.warm<8?'Something moved in there.':'Cracks! Keep going.':S.kind?'An egg, still warm. Tap it.':'An egg! Whose could it be?';
   if(S.stone)return `${n} turned to stone.`;
   if(S.sick)return `${n} is sick.`;
   if(S.asleep)return `${n} is asleep.`;
@@ -730,22 +926,24 @@ function mood(){
   if(S.poop>1||S.clean<30)return `${n} would like a wash.`;
   if(S.joy<35)return `${n} is bored. Fly somewhere?`;
   if(!S.prize)return `${n} has wishes today.`;
-  if(stageOf(S.age)===3)return `${n} could pass the flame. Tap its name.`;
+  if(stageOf(S.age)>=3)return `${n} could pass the flame. Tap its name.`;
   return {Bold:`${n} is guarding everything.`,Gentle:`${n} is watching the birds.`,Cheeky:`${n} is planning something.`}[nature()]||`${n} is content on its hoard.`;
 }
+const cap=t=>t[0].toUpperCase()+t.slice(1);
 const put=(e,v)=>{if(e.textContent!==v)e.textContent=v};
 function ui(){
   if(!S||!ready)return;
   const i=stageOf(S.age);
-  if(S.hatched&&i>S.seen&&!evo&&!roam&&!trip&&!G&&up()){const was=S.seen;S.seen=i;evolve(was,()=>tell(i===1?`${nm()} is ${FOODS[S.form][2]==='Obsidian'||FOODS[S.form][2]==='Ember'?'an':'a'} ${FOODS[S.form][2]} dragon!`:`${nm()} is now ${i===3?'an elder':'a full-grown'} dragon!`,7));acted();return}
+  if(S.hatched&&i>S.seen&&!evo&&!roam&&!trip&&!G&&!Q&&up()){const was=S.seen;S.seen=i;evolve(was,()=>tell(i===1?`${nm()} is ${/^[EO]/.test(FOODS[S.form][2])?'an':'a'} ${FOODS[S.form][2]} ${KIND[S.kind].n}!`:`${nm()} is now ${['','','full-grown','an elder','a living legend'][i]}!`,7));acted();return}
   put($('name'),S.hatched?S.name||'No name':'An egg');
-  put($('sub'),S.hatched?`${S.form==='wild'?'':FOODS[S.form][2]+' '}${S.form==='wild'?STAGE[i].n:STAGE[i].n.toLowerCase()}, day ${days()+1}`:'Tap it to warm it');
+  put($('sub'),S.hatched?`${cap([['Baby','Young','','Elder','Mythic'][i],S.form==='wild'?'':FOODS[S.form][2],KIND[S.kind].n].filter(Boolean).join(' '))}, day ${days()+1}`:S.kind?'Tap it to warm it':'Tap to choose one');
   const w=wishes();put($('bToday'),S.prize?'Today done':`Today ${w.filter(x=>x.d>=x.n).length}/3`);
   put($('bMute'),S.mute?'Turn sound on':'Turn sound off');$('bMute').setAttribute('aria-pressed',S.mute);
-  put($('msg'),G?(G.over?note:`${G.score} gems. Tap to flap.`):(evo?evo.from<0?'Something is coming out!':'Something is happening!':'')||note||quiz?.t||(roam&&up()?roam.down?'It sees you!':roam.hold?`${nm()} is stretching its wings. Tap to call it.`:`${nm()} is up there somewhere.`:mood()));
-  const c=$('cure');c.hidden=!!G||!!evo||!!note||!!quiz||!(S.sick||S.stone);put(c,S.stone?'Rekindle':'Give medicine');
-  [0,1].forEach(j=>{const b=$('q'+j),o=!G&&!note&&quiz?.o[j];b.hidden=!o;if(o){put(b,o[0]);b.onclick=()=>{quiz=null;o[1]();ui()}}});
+  put($('msg'),Q?`${Q.pct}% wrecked, ${Math.max(0,Math.ceil(Q.t))} seconds left. ${Q.aim?'':'Hold and aim.'}`:G?(G.over?note:`${G.score} gems. Tap to flap.`):(evo?evo.from<0?'Something is coming out!':'Something is happening!':'')||note||quiz?.t||(roam&&up()?roam.down?'It sees you!':roam.hold?`${nm()} is stretching its wings. Tap to call it.`:`${nm()} is up there somewhere.`:mood()));
+  const c=$('cure');c.hidden=!!G||!!Q||!!evo||!!note||!!quiz||!(S.sick||S.stone);put(c,S.stone?'Rekindle':'Give medicine');
+  [0,1].forEach(j=>{const b=$('q'+j),o=!G&&!Q&&!note&&quiz?.o[j];b.hidden=!o;if(o){put(b,o[0]);b.onclick=()=>{quiz=null;o[1]();ui()}}});
   for(const[k]of BARS){const b=$('b-'+k),v=Math.round(S[k]);b.firstChild.style.width=v+'%';b.classList.toggle('low',v<30);b.setAttribute('aria-valuenow',v)}
+  if($('a-fire').dataset.e!==S.form){const[t,k]=BREATH[S.form],b=$('a-fire');b.dataset.e=S.form;b.replaceChildren(icon(k),Object.assign(document.createElement('span'),{textContent:t}))}
   put($('a-sleep').lastChild,S.asleep?'Wake':'Sleep');
 }
 $('cure').onclick=()=>{
@@ -755,26 +953,34 @@ $('cure').onclick=()=>{
 $('bMute').onclick=()=>{if(!S)return;S.mute=!S.mute;tune([600]);acted()};
 $('bToday').onclick=()=>{if(!S)return;$('wishes').innerHTML=wishes().map(w=>`<div class="wish"><b>${w.t}</b>${w.d>=w.n?'Granted':w.d+' of '+w.n}<div class="bar"><i style="width:${w.d/w.n*100}%"></i></div></div>`).join('');
   $('streak').textContent=S.streak?`You have cared for it ${S.streak} day${S.streak>1?'s':''} in a row.`:'Care for it today to start a streak.';$('dToday').showModal()};
-$('bHoard').onclick=()=>{if(!S)return;const all=Object.keys(LOOT);$('hcount').textContent=`${all.filter(k=>S.hoard[k]).length} of ${all.length} treasures found, one for each day you grant its wishes.`;$('hoard').replaceChildren(...all.map(k=>{const d=document.createElement('div'),n=S.hoard[k];d.className=n?'':'no';d.append(icon(k),n?LOOT[k]+(n>1?` x${n}`:''):'Not found yet');return d}));$('dHoard').showModal()};
-function portrait(f){
-  const c=document.createElement('canvas'),P=look(f.form,f.wing);c.width=c.height=72;
-  g.clearRect(0,0,W,HH);dragon(Math.round(W/2+10),GY+3,STAGE[2],{sleep:0,wing:.78,eye:'open'},P,0);stampLayer(P,f.form+f.wing);
-  const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(lay,Math.round(W/2-14),GY-116,72,72,0,0,72,72);return c}
+$('bHoard').onclick=()=>{if(!S)return;const all=Object.keys(LOOT);$('hcount').textContent=`${all.filter(k=>S.hoard[k]).length} of ${all.length} treasures found, one for each day you grant its wishes.`;$('hoard').replaceChildren(...all.map(k=>{const d=document.createElement('div'),n=S.hoard[k];d.className=n?'':'no';d.append(icon(k),n?LOOT[k]+(n>1?` x${n}`:''):'Not found yet');return d}));
+  const got=Object.keys(S.book);$('bcount').textContent=`${got.length} of ${Object.keys(KIND).length*4} raised. Every kind comes in four elements.`;
+  $('book').replaceChildren(...Object.keys(KIND).map(k=>{const f=Object.keys(FOODS).filter(f=>S.book[k+'-'+f]),d=document.createElement('div'),t=document.createElement('span'),b=document.createElement('b'),i=document.createElement('i');d.className=f.length?'':'none';b.textContent=KIND[k].t;i.textContent=f.length?f.map(x=>FOODS[x][2]).join(', '):'Not raised yet';t.append(b,i);d.append(portrait({kind:k,form:f[0]||'wild'}),t);return d}));
+  $('dHoard').showModal()};
+function pick(){
+  if(!S||!ready||S.hatched||S.kind||document.querySelector('dialog[open]'))return;
+  $('eggs').replaceChildren(...Object.keys(KIND).map(k=>{const b=document.createElement('button');b.dataset.k=k;b.append(portrait({kind:k,form:'wild',wing:S.wing}));b.insertAdjacentHTML('beforeend',`<b>${KIND[k].t}</b><small>${KIND[k].x}</small>`);b.onclick=()=>{S.kind=k;$('dEgg').close();tell('Now keep it warm. Tap, tap, tap.',5);tune([392,523,659]);burst('star',5);acted()};return b}));
+  $('dEgg').showModal()}
+function portrait(f,stage=2){
+  const c=document.createElement('canvas'),P=look(f.form,f.wing||'',f.kind||'west'),st={...STAGE[stage]};st.s*=.92;c.width=140;c.height=112;
+  g.clearRect(0,0,W,HH);dragon(Math.round(W/2+10),GY+3,st,{sleep:0,wing:.8,eye:'open'},P,1);hush=true;stampLayer(P,'p'+f.form+f.wing+f.kind);hush=false;
+  c.getContext('2d').drawImage(lay,Math.round(W/2+10-76),GY+6-110,140,112,0,0,140,112);c.setAttribute('aria-hidden','true');return c}
+
 $('bPass').onclick=()=>{
-  if(evo)return;
-  const o=S;S=egg();Object.assign(S,{old:o.id,mute:o.mute,hoard:o.hoard,best:o.best,streak:o.streak,cared:o.cared,wing:o.form,family:[{name:o.name,form:o.form,wing:o.wing,nature:(()=>{const s=S;S=o;const n=nature();S=s;return n})(),days:Math.floor(o.age/DAY)+1},...o.family].slice(0,30)});
-  px=tx=0;face=1;bits=[];quiz=null;sim();$('dWho').close();flash=1.4;burst('star',12);tune([392,523,659,784,659,784,1047],.16,'triangle');tell(`${o.name||'Your dragon'} joins the family. The egg is warm.`,7);acted()};
+  if(evo)return;$('dWho').close();
+  const o=S;S=egg();Object.assign(S,{old:o.id,mute:o.mute,hoard:o.hoard,best:o.best,burnt:o.burnt,book:o.book,streak:o.streak,cared:o.cared,wing:o.form,family:[{name:o.name,kind:o.kind,form:o.form,wing:o.wing,nature:(()=>{const s=S;S=o;const n=nature();S=s;return n})(),days:Math.floor(o.age/DAY)+1},...o.family].slice(0,30)});
+  px=tx=0;face=1;bits=[];quiz=null;sim();$('dWho').close();flash=1.4;burst('star',12);tune([392,523,659,784,659,784,1047],.16,'triangle');tell(`${o.name||'Your dragon'} joins the family. Choose its egg.`,7);acted();setTimeout(pick,900)};
 function openWho(){
-  if(!S||!ready||G||evo||document.querySelector('dialog[open]'))return;
+  if(!S||!ready||G||evo||Q||document.querySelector('dialog[open]'))return;
   $('namer').hidden=!S.hatched;$('nm').value=S.name;const i=stageOf(S.age),nx=STAGE[i+1],lead=Object.keys(S.diet).reduce((a,b)=>S.diet[b]>S.diet[a]?b:a);
   const left=nx?Math.ceil((nx.at-S.age)/H):0;
-  $('facts').innerHTML=(S.hatched?[['Breed',S.form!=='wild'?FOODS[S.form][2]:S.diet[lead]?'Leaning '+FOODS[lead][2]:'Undecided'],['Grows up',nx?`${nx.n} in ${left>48?Math.ceil(left/24)+' days':left+' hours'}`:'Fully grown'],['Nature',nature()],...(S.family.length?[['Generation',S.family.length+1]]:[]),['Best flight',S.best+' gems'],['Streak',S.streak+(S.streak===1?' day':' days')]]:[['Inside','Nobody knows yet']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-  $('reset').textContent='Start over with a new egg';$('reset').dataset.sure='';$('pass').hidden=!(S.hatched&&i===3&&!S.stone);
-  $('fam').replaceChildren(...S.family.map(f=>{const d=document.createElement('div'),t=document.createElement('span'),b=document.createElement('b');b.textContent=f.name||'Unnamed';t.append(b,document.createElement('br'),`${FOODS[f.form]?.[2]||'Wild'}, ${f.nature.toLowerCase()}, ${f.days} days`);d.append(portrait(f),t);return d}));$('dWho').showModal();
+  $('facts').innerHTML=(S.hatched?[['Kind',cap(KIND[S.kind].n)],['Element',S.form!=='wild'?FOODS[S.form][2]:S.diet[lead]?'Leaning '+FOODS[lead][2]:'Undecided'],['Grows up',nx?`${['','Youngling','Full-grown','Elder','Mythic'][i+1]} in ${left>48?Math.ceil(left/24)+' days':left+' hours'}`:'Fully grown'],['Nature',nature()],...(S.family.length?[['Generation',S.family.length+1]]:[]),['Best flight',S.best+' gems'],['Best smash',S.burnt+'%'],['Streak',S.streak+(S.streak===1?' day':' days')]]:[['Inside','Nobody knows yet']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('reset').textContent='Start over with a new egg';$('reset').dataset.sure='';$('pass').hidden=!(S.hatched&&i>=3&&!S.stone);
+  $('fam').replaceChildren(...S.family.map(f=>{const d=document.createElement('div'),t=document.createElement('span'),b=document.createElement('b');b.textContent=f.name||'Unnamed';t.append(b,document.createElement('br'),`${FOODS[f.form]?.[2]||'Wild'} ${KIND[f.kind||'west'].n}, ${f.nature.toLowerCase()}, ${f.days} days`);d.append(portrait(f),t);return d}));$('dWho').showModal();
 }
 $('who').onclick=openWho;
 $('namer').onsubmit=e=>{e.preventDefault();S.name=$('nm').value.trim();$('dWho').close();if(S.name)tell(`${S.name}. It likes that.`);acted()};
-$('reset').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to say goodbye to ${S.hatched?nm():'this egg'} forever`;return}const old=S.id,m=S.mute;S=egg();px=tx=0;face=1;S.old=old;S.mute=m;sim();note='';quiz=null;bits=[];$('dWho').close();acted()};
+$('reset').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to say goodbye to ${S.hatched?nm():'this egg'} forever`;return}const old=S.id,m=S.mute,bk=S.book;S=egg();px=tx=0;face=1;S.old=old;S.mute=m;S.book=bk;setTimeout(pick,300);sim();note='';quiz=null;bits=[];$('dWho').close();acted()};
 let hid=Date.now();
 function arrive(){if(!S?.hatched||S.stone)return;away=Math.max(away,1);if(up())takeoff(false);else if(S.asleep)tell('It smiles in its sleep. It knows you are here.',5)}
 addEventListener('visibilitychange',()=>{if(S&&ready){if(!document.hidden){away=Date.now()-hid;if(away>6e4){sim();arrive()}}else hid=Date.now();sim();local();ui();if(document.hidden)push()}});

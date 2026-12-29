@@ -14,13 +14,15 @@ const it = (name, opts, fn) => test(name, async () => {
 const landed = g => g.wait(7000);
 
 it('an egg hatches, takes a name and is there next time', {}, async g => {
-  await g.wait(500);
+  await g.wait(1000);
+  assert.equal(await g.p.locator('#eggs button').count(), 8);
+  await g.p.click('#eggs [data-k=lung]'); await g.wait(500);
   for (let i = 0; i < 14; i++) await g.p.mouse.click(195, 480);
   await g.wait(6500);
   await g.p.fill('#nm', 'Vex'); await g.p.click('#namer .go');
   await g.p.reload(); await g.wait(500);
   assert.equal(await g.p.textContent('#name'), 'Vex');
-  assert.match(await g.p.textContent('#sub'), /Hatchling, day 1/);
+  assert.match(await g.p.textContent('#sub'), /Baby lung, day 1/);
 });
 it('it is flying when you open the app, then lands and greets you', { save: { ...grown, last: noon - 9 * HOUR } }, async g => {
   await g.wait(500);
@@ -51,7 +53,7 @@ it('feeding fills it up and counts towards the breed', { save: { ...grown, food:
 for (const [food, breed] of [['meat', 'Obsidian'], ['fish', 'Tide'], ['chili', 'Ember'], ['berry', 'Moon']])
   it(`${food} raises the ${breed} breed`, { save: { ...grown, form: 'wild', seen: 0, age: DAY - 1000, diet: { meat: 1, fish: 1, chili: 1, berry: 1, [food]: 3 } } }, async g => {
     await landed(g);
-    assert.match(await g.p.textContent('#sub'), new RegExp(`${breed} youngling`));
+    assert.match(await g.p.textContent('#sub'), new RegExp(`Young ${breed} dragon`));
     assert.match(await g.says(), /happening/); await g.wait(4500); assert.match(await g.says(), new RegExp(`${breed} dragon`));
   });
 it('it visits every place and finds something at each', { save: grown }, async g => {
@@ -75,6 +77,31 @@ it('Sky dash is winnable and pays out in joy', { save: { ...grown, joy: 30 } }, 
   }
   assert.ok(await g.run('G?G.t:0') > 20, 'a careful player lasts 20 seconds');
   await g.wait(9000); assert.equal(await g.run('!!G'), false); assert.ok(await g.run('S.joy') > 45);
+});
+for (const form of ['chili', 'fish', 'berry', 'meat'])
+  it(`${form} breath wrecks things`, { save: { ...grown, form, joy: 30 } }, async g => {
+    await landed(g); await g.p.click('#a-play'); await g.p.click('#gRaze'); await g.wait(300);
+    assert.equal(await g.run('Q.pct'), 0, 'it stands on its own');
+    const box = await g.p.locator('#c').boundingBox(), at = async (x, y) => g.p.mouse.move(...await g.run(`[(Q.ox+Q.w*${x})/W,(Q.oy+Q.h*${y})/HH]`).then(([a, b]) => [box.x + a * box.width, box.y + b * box.height]));
+    await at(.1, .9); await g.p.mouse.down();
+    for (let i = 0; i < 60 && await g.run('!!Q'); i++) { await at(.1 + (i % 9) * .1, .92 - (i % 4) * .2); await g.wait(400); }
+    await g.p.mouse.up(); await g.wait(3000);
+    assert.equal(await g.run('!!Q'), false); assert.ok(await g.run('S.burnt') >= 40, `wrecked ${await g.run('S.burnt')}%`);
+    assert.ok(await g.run('S.joy') > 40); assert.equal(await g.run('S.did.raze'), 1);
+  });
+for (const kind of ['west', 'lung', 'wyvern', 'hydra', 'drake', 'lind', 'sea', 'feather'])
+  it(`a ${kind} lives a whole life`, { save: { ...grown, kind, form: 'wild', seen: 0, age: 1000 } }, async g => {
+    await landed(g);
+    for (const [form, age] of [['fish', 1], ['meat', 4], ['berry', 14], ['chili', 30]]) {
+      await g.run(`S.form='${form}';S.age=${age}*DAY+9;S.asleep=false;S.energy=90;ui()`); await g.wait(4200);
+      await g.p.click('#a-fire'); await g.wait(1900); await g.run("play('eat',1,'fish')"); await g.wait(1100);
+      await g.run('S.asleep=true'); await g.wait(1200); await g.run('S.asleep=false');
+    }
+    assert.match(await g.p.textContent('#sub'), /Mythic Ember/);
+    await g.p.click('#bHoard'); assert.equal(await g.p.locator('#book canvas').count(), 8);
+  });
+it('dragons saved before there were kinds are still there', { save: { ...grown, kind: undefined, hoard: { coin: 2 } } }, async g => {
+  await landed(g); assert.match(await g.p.textContent('#sub'), /^Ember dragon, day 6/); assert.equal(await g.run('S.hoard.coin'), 2);
 });
 it('Left or right plays five rounds', { save: grown }, async g => {
   await landed(g); await g.p.click('#a-play'); await g.p.click('#gGuess');
@@ -107,9 +134,11 @@ it('it sleeps at night and can be woken', { save: grown, at: noon + 11 * HOUR },
   await g.p.click('#a-sleep'); assert.equal(await g.run('S.asleep'), false);
 });
 it('an elder passes on its wings and hoard', { save: { ...grown, age: 15 * DAY, form: 'meat', name: '<b>Vex', hoard: { coin: 1 } } }, async g => {
-  await landed(g); await g.p.click('#who'); await g.p.click('#bPass'); await g.wait(500);
+  await landed(g); await g.p.click('#who'); await g.p.click('#bPass'); await g.wait(1200);
   assert.equal(await g.run('S.hatched'), false); assert.equal(await g.run('S.wing'), 'meat');
   assert.equal(await g.run('S.hoard.coin'), 1); assert.equal(await g.run('S.family[0].name'), '<b>Vex');
+  assert.equal(await g.run("S.book['west-meat']"), 1);
+  await g.p.click('#eggs [data-k=hydra]'); await g.wait(300);
   await g.p.click('#who'); assert.equal(await g.p.textContent('#fam b'), '<b>Vex');
 });
 test('the account save follows you to a second device', async () => {

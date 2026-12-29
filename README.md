@@ -11,20 +11,26 @@
 
 <p align="center">
   <img src="docs/home.png" alt="An Ember dragon at home at dawn" width="24%">
-  <img src="docs/beach.png" alt="A Tide dragon at the beach" width="24%">
-  <img src="docs/town.png" alt="An Obsidian dragon breathing fire over the old town" width="24%">
-  <img src="docs/frost.png" alt="A Moon dragon under the northern lights" width="24%">
+  <img src="docs/beach.png" alt="A Tide feathered serpent at the beach" width="24%">
+  <img src="docs/town.png" alt="An Ember lung over the old town at dusk" width="24%">
+  <img src="docs/smash.png" alt="An elder Obsidian hydra wrecking a fortress with lava" width="24%">
 </p>
 
 ## What you get
 
-**Four breeds.** What you feed it while it's small decides whether it grows up Ember, Tide, Moon or Obsidian.
+**Eight kinds of dragon.** Choose an egg: the classic dragon, the Chinese lung, the wyvern, the hydra, the drake, the lindworm, the sea serpent or the feathered serpent.
+
+**Four elements.** What you feed it while it's small makes it Ember, Tide, Moon or Obsidian. That's 32 dragons to raise, and a book to keep them in.
+
+**Real evolutions.** It grows from baby to young, full-grown, elder and mythic. The hydra goes from one head to seven.
+
+<p align="center"><img src="docs/kinds.png" alt="All eight kinds, from baby to mythic, in every element" width="100%"></p>
 
 **A dragon that knows you're there.** It watches your finger, leans into being stroked, and flies off for a while if you ignore it.
 
 **Six places to go.** The beach, the woods, the frost peak, the old town, and the moon once it's full-grown. The sky follows your own clock, and something is hidden at every stop, every day.
 
-**Two games.** Dash through the rocks for gems, or guess which way it will look.
+**Three games.** Wreck a castle, a pirate ship or a stone golem with its breath: fire spreads, water blasts, frost shatters and lava explodes. Or dash through the rocks for gems, or guess which way it will look.
 
 **A nature of its own.** Little moments come up and you choose what to do. Your choices make it bold, gentle or cheeky.
 
@@ -53,11 +59,13 @@ npm run pictures   # redraws the logo, banner and screenshots
 
 | To change | Look for, in `index.html` |
 | --- | --- |
-| Foods, breeds and their colours | `FOODS`, `BREED` |
+| Kinds of dragon and eggs | `KIND` |
+| Foods, elements and their colours | `FOODS`, `BREED` |
 | How fast it grows and gets hungry | `STAGE`, `step` |
 | Places and what's hidden there | `PLACE`, `scene`, `alive` |
 | The little choices | `MOMENTS` |
-| How the dragon is drawn | `dragon`, `head`, `wing` |
+| How the dragon is drawn | `western`, `serpent`, `quad`, `wyvern`, `head` |
+| The smash game | `build`, `strike`, `sieging` |
 
 `android/` holds the Android wrapper and `test/device.sh` the emulator check. Every push runs the tests, builds the app and hatches a dragon on an emulator. A push to `main` also publishes the website and the APK.
 

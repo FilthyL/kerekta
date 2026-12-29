@@ -13,11 +13,17 @@ const logo = (n, o) => `(()=>{requestAnimationFrame=()=>{};W=HH=${n};lay.width=l
   dots(curve([[22,110,8],[25,76,7],[33,59,5.4],[30,47,4.2],[32,40,3]]),P.c);g.fillStyle=P.d;for(const[x,y]of[[26,73],[28,66],[29,60],[28,54],[27,48],[28,43]])g.fillRect(x,y,9,1);
   head(33,32,1.12,-.06,P,{eye:'open'},{...STAGE[3],horn:1.15});g.restore();stampLayer(P,'logo');return cv.toDataURL()})()`;
 
-// Four grown breeds and a hatchling along the ledge.
+// Every kind at every age, one row an element.
+const kinds = `(()=>{requestAnimationFrame=()=>{};const ks=Object.keys(KIND);W=ks.length*160+10;HH=5*150+16;for(const c of[cv,lay])c.width=W,c.height=HH;cx.imageSmoothingEnabled=false;S.place='home';
+  const rows=[['wild',0],['chili',1],['fish',2],['berry',3],['meat',4]],bgc=['#f7d9b0','#f6b48f','#a8dbe8','#4b4688','#e0736a'];
+  rows.forEach(([f,s],j)=>{const y0=j*150+(j?16:0);cx.fillStyle=bgc[j];cx.fillRect(0,y0,W,166);ks.forEach((k,i)=>{g.clearRect(0,0,W,HH);fxT=1.3;dragon(84+i*160,j*150+155,STAGE[s],{sleep:0,wing:.8,eye:'open',open:s===4?.7:0},look(f,'',k),1.3);stampLayer(look(f,'',k),f+k)})});
+  const o=document.createElement('canvas');o.width=W*2;o.height=HH*2;const x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,W*2,HH*2);return o.toDataURL()})()`;
+
+// Grown dragons and a hatchling along the ledge.
 const family = (from, gap, size) => `(()=>{requestAnimationFrame=()=>{};scenery();cx.drawImage(bg,0,0);alive(6);
-  const a=[['chili',2],['fish',2],['meat',2],['berry',2],['wild',0]];
-  a.forEach(([f,s],i)=>{const x=${from}+i*${gap}-(s?0:${gap}*.12),st={...STAGE[s],s:STAGE[s].s*${size}};shade(x-10,48*st.s);g.clearRect(0,0,W,HH);
-    dragon(Math.round(W/2+10),GY+3,st,{sleep:0,wing:[.9,.72,.95,.78,.8][i],eye:i===4?'happy':'open',open:i===2?.5:0,tilt:[-.1,.05,-.2,.02,-.25][i]},look(f,''),i*1.3+.4);stampLayer(look(f,''),f,false,x)})})()`;
+  const a=[['chili',2,'west'],['berry',2,'lung'],['meat',3,'hydra'],['fish',2,'feather'],['wild',0,'lung']];
+  a.forEach(([f,s,k],i)=>{const P=look(f,'',k);const x=${from}+i*${gap}-(s?0:${gap}*.12),st={...STAGE[s],s:STAGE[s].s*${size}};shade(x-10,48*st.s);g.clearRect(0,0,W,HH);
+    dragon(Math.round(W/2+10),GY+3,st,{sleep:0,wing:[.9,.72,.95,.78,.8][i],eye:i===4?'happy':'open',open:i===2?.5:0,tilt:[-.1,.05,-.2,.02,-.25][i]},P,i*1.3+.4);stampLayer(P,f+k,false,x)})})()`;
 
 (async () => {
   const b = await chromium.launch();
@@ -49,7 +55,7 @@ const family = (from, gap, size) => `(()=>{requestAnimationFrame=()=>{};scenery(
     const g = await open(b, { save: { ...grown, ...save }, at, viewport: { width: 390, height: 780 }, deviceScaleFactor: 2 });
     await g.p.addStyleTag({ content: 'dialog{animation:none!important}' });
     await g.wait(12500); if (act) await act(g);
-    await g.p.mouse.move(195, 1); await g.p.screenshot({ path: out(file) });
+    if (!act) await g.p.mouse.move(195, 1); await g.p.screenshot({ path: out(file) });
   };
   const loot = { coin: 1, crown: 1, ruby: 1, sword: 1, star: 1, skull: 1 };
   await Promise.all([icons(),
@@ -57,8 +63,14 @@ const family = (from, gap, size) => `(()=>{requestAnimationFrame=()=>{};scenery(
     wide('icons/social.png', 1280, 640, 1, 60, 60, 118, 'W*.46', 'W*.112', .66)]);
   await Promise.all([
     phone('docs/home.png', { hoard: loot }, noon - 5 * HOUR),
-    phone('docs/beach.png', { form: 'fish', place: 'beach' }, noon),
-    phone('docs/town.png', { form: 'meat', place: 'city' }, noon + 6 * HOUR, async g => { await g.p.click('#a-fire'); await g.wait(1000); }),
-    phone('docs/frost.png', { form: 'berry', place: 'frost' }, noon + 9 * HOUR)]);
+    phone('docs/beach.png', { form: 'fish', kind: 'feather', place: 'beach' }, noon),
+    phone('docs/town.png', { form: 'chili', kind: 'lung', place: 'city' }, noon + 6 * HOUR),
+    phone('docs/smash.png', { form: 'meat', kind: 'hydra', age: 15 * DAY }, noon + 9 * HOUR, async g => {
+      await g.p.click('#a-play'); await g.p.click('#gRaze'); const [x, y] = await g.run('[(Q.ox+Q.w*.4)/W,(Q.oy+Q.h*.55)/HH]'), c = await g.p.locator('#c').boundingBox();
+      await g.p.mouse.move(c.x + x * c.width, c.y + y * c.height); await g.p.mouse.down(); await g.wait(2300);
+    })]);
+  const g = await open(b, { save: grown });
+  await g.run('requestAnimationFrame=()=>{};ro.disconnect()'); await g.wait(100);
+  fs.writeFileSync(out('docs/kinds.png'), Buffer.from((await g.run(kinds)).split(',')[1], 'base64'));
   await b.close();
 })();

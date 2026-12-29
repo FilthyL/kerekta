@@ -25,14 +25,15 @@ boot
 adb logcat -c
 adb install -r pocket-dragon.apk
 start
-until_true 30 sees 'An egg' || fail 'the game did not open'
+until_true 30 sees 'Choose an egg' || fail 'the game did not open'
+sleep 1; shot 0-choose; tap 'Lung'; sleep 2
 read -r W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
 shot 1-egg
 for _ in $(seq 20); do adb shell input tap $((W / 2)) $((H * 60 / 100)); done
 sleep 7; shot 2-hatched
 until_true 10 sees 'Still forming' || fail 'the egg did not hatch'
 tap 'class="android.widget.EditText"'; sleep 1; adb shell input text Vex; sleep 1; tap 'Save'
-until_true 10 sees 'Hatchling, day 1' || fail 'it did not take its name'
+until_true 10 sees 'Baby lung, day 1' || fail 'it did not take its name'
 say 'An egg hatched and took a name'
 
 adb shell am force-stop $APP; start

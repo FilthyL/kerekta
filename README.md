@@ -1,11 +1,70 @@
-<img src="icons/icon-192.png" width="96" alt="Pocket Dragon logo">
+<p align="center">
+  <img src="docs/banner.png" alt="Pocket Dragon. Raise it. Pet it. Fly it to the moon." width="100%">
+</p>
 
-# Pocket Dragon
+<h3 align="center">
+  <a href="https://github.com/FilthyL/kerekta/releases/download/android/pocket-dragon.apk">Get it on Android</a> &nbsp;·&nbsp;
+  <a href="https://filthyl.github.io/kerekta/">Play in your browser</a>
+</h3>
 
-A virtual pet in the spirit of the Tamagotchi. Hatch a dragon, then feed, pet, wash, fly and travel with it as it grows in real time.
+**Pocket Dragon is a little dragon that needs you.** Hatch it, feed it, pet it, and it grows up in real time, a bit every day. When you open the app it's already up in the sky. Then it sees you and comes down.
 
-- `index.html` is the whole game: art, sound and logic. Open it in a browser to play.
-- `manifest.webmanifest` and `sw.js` make it installable and playable offline once it is served over HTTPS, for example from GitHub Pages.
-- `android/` wraps it as an Android app. Run `android/build.sh` with the Android build tools, `android.jar` and your keystore.
+<p align="center">
+  <img src="docs/home.png" alt="An Ember dragon at home at dawn" width="24%">
+  <img src="docs/beach.png" alt="A Tide dragon at the beach" width="24%">
+  <img src="docs/town.png" alt="An Obsidian dragon breathing fire over the old town" width="24%">
+  <img src="docs/frost.png" alt="A Moon dragon under the northern lights" width="24%">
+</p>
 
-The dragon is saved in the browser or app it lives in.
+## What you get
+
+**Four breeds.** What you feed it while it's small decides whether it grows up Ember, Tide, Moon or Obsidian.
+
+**A dragon that knows you're there.** It watches your finger, leans into being stroked, and flies off for a while if you ignore it.
+
+**Six places to go.** The beach, the woods, the frost peak, the old town, and the moon once it's full-grown. The sky follows your own clock, and something is hidden at every stop, every day.
+
+**Two games.** Dash through the rocks for gems, or guess which way it will look.
+
+**A nature of its own.** Little moments come up and you choose what to do. Your choices make it bold, gentle or cheeky.
+
+**A hoard and a family.** Grant its three daily wishes and it brings home treasure. One day an elder can leave you an egg that inherits its wings.
+
+**It never dies.** Leave it for days and it turns to stone. Come back and you can wake it.
+
+## Getting it
+
+**On an Android phone:** [download Pocket Dragon](https://github.com/FilthyL/kerekta/releases/download/android/pocket-dragon.apk) and open the file. Your phone will ask if it's okay to install it.
+
+**On anything else:** [open it in your browser](https://filthyl.github.io/kerekta/) and add it to your home screen. It works without internet too.
+
+Your dragon lives on the phone or browser where you hatched it. There's no account and no ads, and deleting the app deletes the dragon.
+
+## For developers
+
+The game is one file, `index.html`, in plain HTML, CSS and JavaScript. No framework and no build step. All the art is drawn by code and all the sound is made by code.
+
+```sh
+npm run serve      # http://localhost:8080
+npm install && npx playwright install chromium
+npm test           # plays the game in a real browser
+npm run pictures   # redraws the logo, banner and screenshots
+```
+
+| To change | Look for, in `index.html` |
+| --- | --- |
+| Foods, breeds and their colours | `FOODS`, `BREED` |
+| How fast it grows and gets hungry | `STAGE`, `step` |
+| Places and what's hidden there | `PLACE`, `scene`, `alive` |
+| The little choices | `MOMENTS` |
+| How the dragon is drawn | `dragon`, `head`, `wing` |
+
+`android/` holds the Android wrapper and `test/device.sh` the emulator check. Every push runs the tests, builds the app and hatches a dragon on an emulator. A push to `main` also publishes the website and the APK.
+
+The key in `tools/pocket-dragon.keystore` is public on purpose. It only gives every build the same signature so updates install over each other. Get the APK from this repo's releases and nowhere else.
+
+[![Website](https://github.com/FilthyL/kerekta/actions/workflows/pages.yml/badge.svg)](https://github.com/FilthyL/kerekta/actions/workflows/pages.yml) [![Android app](https://github.com/FilthyL/kerekta/actions/workflows/android.yml/badge.svg)](https://github.com/FilthyL/kerekta/actions/workflows/android.yml)
+
+## Credits
+
+The dragons, places, logo and sounds were made for Pocket Dragon with the help of Claude, an AI. The lettering is [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) and [Nunito](https://github.com/googlefonts/nunito), both under the [Open Font License](fonts/OFL.txt).

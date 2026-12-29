@@ -7,13 +7,14 @@ say() { echo "::notice title=Emulator::$*"; }
 # Saved as an artifact, and printed so the log alone is enough to see it.
 shot() { adb exec-out screencap -p > "$1.png" || true; echo "PNG $1 $(base64 -w0 "$1.png")"; }
 fail() { shot failed; adb logcat -d | grep -iE 'chromium|AndroidRuntime' | tail -40 || true; cat ui.xml 2>/dev/null || true; echo "::error title=Emulator::$*"; exit 1; }
-look() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > ui.xml; }
+look() { adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb exec-out cat /sdcard/ui.xml > ui.xml 2>/dev/null || true; }
 sees() { look; [ "$(grep -c "$1" ui.xml)" -gt 0 ]; }
 until_true() { for _ in $(seq "$1"); do "${@:2}" && return 0; sleep 2; done; return 1; }
 boot() { adb wait-for-device; until_true 60 sh -c '[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]'; }
 start() { adb shell am start -W -n $APP/.MainActivity >/dev/null; }
 # Taps the middle of the first thing on screen whose text or label matches.
-tap() { look; python3 - "$1" <<'PY' | xargs adb shell input tap
+# Waits for it first: a phone that has just restarted can be slow to answer.
+tap() { until_true 20 sees "$1" || fail "could not find $1 to tap"; python3 - "$1" <<'PY' | xargs adb shell input tap
 import re, sys
 for n in re.findall(r'<node [^>]*>', open('ui.xml').read()):
     if re.search(r'(text|content-desc)="' + sys.argv[1], n) or sys.argv[1] in n:
@@ -52,6 +53,8 @@ say 'It survived an update'
 
 adb reboot; sleep 10; boot; sleep 10; start
 until_true 30 sees 'Vex' || fail 'the dragon was lost in a restart'
-sleep 8; tap 'Feed'; sleep 2; shot 4-after-restart
+sleep 8; tap 'Feed'
+until_true 10 sees 'River fish' || fail 'it could not be fed after a restart'
+shot 4-after-restart
 say 'It survived a restart'
 [ "$(adb logcat -d | grep -cE 'FATAL EXCEPTION|Uncaught')" = 0 ] || fail 'something crashed along the way'

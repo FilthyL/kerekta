@@ -34,7 +34,7 @@ for _ in $(seq 20); do adb shell input tap $((W / 2)) $((H * 60 / 100)); done
 sleep 7; shot 2-hatched
 until_true 10 sees 'Still forming' || fail 'the egg did not hatch'
 tap 'class="android.widget.EditText"'; sleep 1; adb shell input text Vex; sleep 1; tap 'Save'
-until_true 10 sees 'Baby lung, day 1' || fail 'it did not take its name'
+until_true 10 sees 'Gate koi, day 1' || fail 'it did not take its name'
 say 'An egg hatched and took a name'
 
 adb shell am force-stop $APP; start

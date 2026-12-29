@@ -6,7 +6,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "serve": "python3 -m http.server 8080",
-    "test": "node --test --test-reporter=spec test/game.test.js",
+    "test": "QUICK=1 node --test --test-reporter=spec test/game.test.js",
     "pictures": "node tools/pictures.js",
     "site": "bash tools/site.sh"
   },

@@ -22,14 +22,14 @@ it('an egg hatches, takes a name and is there next time', {}, async g => {
   await g.p.fill('#nm', 'Vex'); await g.p.click('#namer .go');
   await g.p.reload(); await g.wait(500);
   assert.equal(await g.p.textContent('#name'), 'Vex');
-  assert.match(await g.p.textContent('#sub'), /Baby lung, day 1/);
+  assert.match(await g.p.textContent('#sub'), /Gate koi, day 1/);
 });
 it('it is flying when you open the app, then lands and greets you', { save: { ...grown, last: noon - 9 * HOUR } }, async g => {
   await g.wait(500);
   assert.equal(await g.run('!!roam'), true);
   await landed(g);
   assert.equal(await g.run('!!roam'), false);
-  assert.match(await g.says(), /spotted you/);
+  assert.match(await g.says(), /spotted you|saw you/);
 });
 it('a button pressed while it is flying is done after it lands', { save: { ...grown, clean: 20 } }, async g => {
   await g.wait(500); await g.p.click('#a-wash'); await g.wait(4000);
@@ -53,8 +53,8 @@ it('feeding fills it up and counts towards the breed', { save: { ...grown, food:
 for (const [food, breed] of [['meat', 'Obsidian'], ['fish', 'Tide'], ['chili', 'Ember'], ['berry', 'Moon']])
   it(`${food} raises the ${breed} breed`, { save: { ...grown, form: 'wild', seen: 0, age: DAY - 1000, diet: { meat: 1, fish: 1, chili: 1, berry: 1, [food]: 3 } } }, async g => {
     await landed(g);
-    assert.match(await g.p.textContent('#sub'), new RegExp(`Young ${breed} dragon`));
-    assert.match(await g.says(), /happening/); await g.wait(4500); assert.match(await g.says(), new RegExp(`${breed} dragon`));
+    assert.match(await g.p.textContent('#sub'), new RegExp(`${breed} skyfang`));
+    assert.match(await g.says(), /happening/); await g.wait(4500); assert.match(await g.says(), new RegExp(`${breed} skyfang`));
   });
 it('it visits every place and finds something at each', { save: grown }, async g => {
   await landed(g);
@@ -94,14 +94,14 @@ for (const kind of ['west', 'lung', 'wyvern', 'hydra', 'drake', 'lind', 'sea', '
     await landed(g);
     for (const [form, age] of [['fish', 1], ['meat', 4], ['berry', 14], ['chili', 30]]) {
       await g.run(`S.form='${form}';S.age=${age}*DAY+9;S.asleep=false;S.energy=90;ui()`); await g.wait(3000); await g.run('ult=null;evo=null'); await g.wait(200);
-      await g.p.click('#a-fire'); assert.equal(await g.run('!!ult'), true); await g.wait(6700); assert.equal(await g.run('!!ult'), false); await g.run("play('eat',1,'fish')"); await g.wait(1100);
+      await g.p.click('#a-fire'); assert.equal(await g.run('!!ult'), true); await g.wait(7900); assert.equal(await g.run('!!ult'), false); await g.run("play('eat',1,'fish')"); await g.wait(1100);
       await g.run('S.asleep=true'); await g.wait(1200); await g.run('S.asleep=false');
     }
-    assert.match(await g.p.textContent('#sub'), /Mythic Ember/);
+    assert.match(await g.p.textContent('#sub'), /^Ember /);
     await g.p.click('#bHoard'); assert.equal(await g.p.locator('#book canvas').count(), 8);
   });
 it('dragons saved before there were kinds are still there', { save: { ...grown, kind: 3, bold: 0, hoard: { coin: 2 } } }, async g => {
-  await landed(g); assert.match(await g.p.textContent('#sub'), /^Ember dragon, day 6/); assert.equal(await g.run('S.hoard.coin'), 2);
+  await landed(g); assert.match(await g.p.textContent('#sub'), /^Ember stormwing, day 6/); assert.equal(await g.run('S.hoard.coin'), 2);
   assert.deepEqual(await g.run('[S.kind,S.soft]'), ['west', 3]);
 });
 it('idle tricks stop the moment you need it', { save: { ...grown, food: 40 } }, async g => {
@@ -109,6 +109,27 @@ it('idle tricks stop the moment you need it', { save: { ...grown, food: 40 } }, 
 });
 it('the big moves stay off when motion is turned down', { save: grown, reducedMotion: 'reduce' }, async g => {
   await landed(g); await g.p.click('#a-fire'); await g.wait(500); assert.equal(await g.run('!!ult||quake>0'), false);
+});
+it('the evolution line shows what is still to come', { save: grown }, async g => {
+  await landed(g); await g.p.click('#who'); assert.equal(await g.p.locator('#line canvas').count(), 5); assert.equal(await g.p.locator('#line .none').count(), 2);
+});
+it('care builds a bond that speeds up growing', { save: { ...grown, kind: 'lung', form: 'wild', seen: 0, age: 1000, food: 20 } }, async g => {
+  await landed(g); const left = await g.run('STAGE[1].at-S.age-bonus()');
+  await g.run('bond(700)'); await g.wait(1500);
+  assert.ok(await g.run('level()') >= 8); assert.ok(await g.run('STAGE[1].at-S.age-bonus()') < left - 24 * HOUR);
+  await g.wait(9000); assert.match(await g.p.textContent('#sub'), /jiao/);
+});
+it('a new bond level says so', { save: { ...grown, xp: 25 } }, async g => {
+  await landed(g); await g.wait(5000); await g.run('bond(10)'); await g.wait(1300); assert.match(await g.says(), /Bond level 2/);
+});
+for (const kind of ['west', 'lung', 'wyvern', 'hydra', 'drake', 'lind', 'sea', 'feather'])
+  it(`a soulbound ${kind} awakens`, { save: { ...grown, kind, lvl: 20, age: 31 * DAY, seen: 4, diet: { meat: 5, fish: 9, chili: 20, berry: 1 } } }, async g => {
+    await landed(g); await g.p.click('#a-fire'); await g.wait(7900); assert.equal(await g.run('!!ult'), false); assert.ok(await g.run('awake') > 30);
+  });
+it('every kind has its own loves, gift, voice, forms and move', { save: grown }, async g => {
+  const odd = await g.run(`Object.keys(KIND).filter(k=>!SOUL[k]||!FOODS[SOUL[k].food]||!PLACE[SOUL[k].place]||FORMS[k].length!==5||!MOVE[k]||!SKULL[k])`);
+  assert.deepEqual(odd, []);
+  for (const x of ['SOUL[k].gift', 'SOUL[k].is', 'SOUL[k].cry.join()', 'MOVE[k]']) assert.equal(await g.run(`new Set(Object.keys(KIND).map(k=>${x})).size`), 8, x);
 });
 it('Left or right plays five rounds', { save: grown }, async g => {
   await landed(g); await g.p.click('#a-play'); await g.p.click('#gGuess');

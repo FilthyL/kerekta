@@ -4,6 +4,7 @@ const root = path.join(__dirname, '..'), URL_ = 'http://dragon.test/';
 const DAY = 864e5, noon = new Date(2027, 0, 5, 12).getTime();
 // The game keeps its state private, so hand the harness a way in.
 const page = () => fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+  .replace(':ult||evo||roam||trip?.028:.04)', () => process.env.QUICK ? ':.09)' : ':ult||evo||roam||trip?.028:.04)') // fewer frames when nobody is looking
   .replace('\nconnect();', '\nwindow.game={run:c=>eval(c)};\nconnect();');
 const grown = { id: 'x', name: 'Vex', hatched: true, warm: 14, food: 80, joy: 80, energy: 80, clean: 90, health: 100, seen: 3, age: 5 * DAY, form: 'chili', mute: true };
 

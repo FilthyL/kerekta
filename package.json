@@ -1,0 +1,16 @@
+{
+  "name": "pocket-dragon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dragon that lives in your pocket.",
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "test": "node --test --test-reporter=spec test/game.test.js",
+    "pictures": "node tools/pictures.js",
+    "site": "bash tools/site.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}

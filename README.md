@@ -22,9 +22,17 @@
 
 **Four elements.** What you feed it while it's small makes it Ember, Tide, Moon or Obsidian. That's 32 dragons to raise, and a book to keep them in.
 
-**Real evolutions.** It grows from baby to young, full-grown, elder and mythic. The hydra goes from one head to seven.
+**Real evolutions.** Every kind has five forms of its own. The baby lung is a koi that leaps the Dragon Gate. The drake grows a crystal mountain on its back, and then the mountain wakes up. The wyvern ends with three tails and a swallowed sun behind it.
 
-<p align="center"><img src="docs/kinds.png" alt="All eight kinds, from baby to mythic, in every element" width="100%"></p>
+**Someone, not something.** Each kind has its own temper, voice, habits, favourite food and place, and a gift no other dragon has.
+
+<p align="center"><img src="docs/kinds.png" alt="All eight kinds and their five forms" width="100%"></p>
+
+**Signature moves.** Every kind has one, and every element answers with a disaster of its own: pillars of fire, a tidal wave, a starfall blizzard or a rain of meteors.
+
+<p align="center"><img src="docs/closeup.png" alt="A close-up of an Ember drake as its move, Mountain stomp, begins" width="32%"></p>
+
+**A bond that only grows.** Twenty levels, each earned with care. The closer you are, the faster it evolves.
 
 **A dragon that knows you're there.** It watches your finger, leans into being stroked, and flies off for a while if you ignore it.
 
@@ -60,6 +68,9 @@ npm run pictures   # redraws the logo, banner and screenshots
 | To change | Look for, in `index.html` |
 | --- | --- |
 | Kinds of dragon and eggs | `KIND` |
+| Their forms and characters | `FORMS`, `SOUL` |
+| Signature moves and disasters | `MOVE`, `ulting`, `disaster` |
+| Bond levels and rewards | `PERKS` |
 | Foods, elements and their colours | `FOODS`, `BREED` |
 | How fast it grows and gets hungry | `STAGE`, `step` |
 | Places and what's hidden there | `PLACE`, `scene`, `alive` |

@@ -5,8 +5,15 @@
 <title>Pocket dragon</title>
 <meta name="claude:search" content="A virtual pet game in the style of a Tamagotchi, starring a pixel art dragon. Hatch an egg, then pet, feed, wash, fly and tuck in the dragon, and take it to six places from a beach to the moon, each day as it grows in real time. Its diet picks one of four breeds, daily wishes earn treasure, and an elder leaves an egg that inherits its wings. Full-screen pixel mountains follow the time of day above a red control panel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#2a0b22">
+<meta name="apple-mobile-web-app-title" content="Pocket Dragon">
 <style>
+@font-face{font-family:Nunito;font-weight:600;src:url(fonts/nunito-600.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-800.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:700;src:url(fonts/pixelify-700.woff2) format('woff2')}
 :root{--shell:#ee4b35;--deep:#b52a2b;--ink:#2a0b22;--pale:#ffe3e4;--gold:#ffc93d}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -53,7 +60,7 @@ p{margin:0 0 12px}
 #namer{display:flex;gap:8px;margin:0 0 14px;clear:both}
 #nm{flex:1;height:44px;font-size:16px;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:0 12px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dd{margin:0;font-weight:800}
-#pass{margin-bottom:16px}#fam div{display:flex;gap:12px;align-items:center;margin-bottom:10px}#fam canvas{width:72px;height:72px;flex:none;background:#9bd8ea;border-radius:8px}#reset{background:none;text-decoration:underline;padding:0}
+#pass{margin-bottom:16px}#fam div{display:flex;gap:12px;align-items:center;margin-bottom:10px}#fam canvas{width:72px;height:72px;flex:none;background:#9bd8ea;border-radius:8px}#bMute{display:block;margin-bottom:8px;background:#fff}#reset{background:none;text-decoration:underline;padding:0}
 @media(max-width:520px){#acts{gap:6px}#acts button{font-size:15px}}
 @media(max-height:560px){#acts canvas{display:none}#panel{padding-top:8px}#bars{margin-bottom:8px}}
 </style>
@@ -65,7 +72,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dd{m
     <button id="who" aria-label="Dragon details"><h1 id="name">An egg</h1><span id="sub">Tap it to warm it</span></button>
     <button id="bToday" class="px">Today</button>
     <button id="bHoard" class="px">Hoard</button>
-    <button id="bMute" class="px">Sound</button>
   </div>
   <div id="say" role="status"><span id="msg">Looking for your dragon…</span><button id="cure" hidden></button><button id="q0" hidden></button><button id="q1" hidden></button></div>
 </main>
@@ -78,7 +84,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dd{m
 <dialog id="dGo" aria-labelledby="h5"><button class="x">Close</button><h2 id="h5">Where to?</h2><p>Something is hidden at every stop, every day.</p><div class="list" id="places"></div></dialog>
 <dialog id="dToday" aria-labelledby="h2"><button class="x">Close</button><h2 id="h2">Today's wishes</h2><p>Grant all three and it brings home a treasure.</p><div id="wishes"></div><p id="streak"></p></dialog>
 <dialog id="dHoard" aria-labelledby="h3"><button class="x">Close</button><h2 id="h3">The hoard</h2><p id="hcount"></p><div id="hoard"></div></dialog>
-<dialog id="dWho" aria-labelledby="h4"><button class="x">Close</button><h2 id="h4">Your dragon</h2><form id="namer"><input id="nm" maxlength="14" aria-label="Dragon's name" placeholder="Name your dragon" autocomplete="off"><button class="go">Save</button></form><dl id="facts"></dl><div id="pass" hidden><p>It is old enough to pass the flame. It will leave you an egg with its wings and the whole hoard, and take its place in the family.</p><button class="go" id="bPass">Pass the flame</button></div><div id="fam"></div><button id="reset">Start over with a new egg</button></dialog>
+<dialog id="dWho" aria-labelledby="h4"><button class="x">Close</button><h2 id="h4">Your dragon</h2><form id="namer"><input id="nm" maxlength="14" aria-label="Dragon's name" placeholder="Name your dragon" autocomplete="off"><button class="go">Save</button></form><dl id="facts"></dl><div id="pass" hidden><p>It is old enough to pass the flame. It will leave you an egg with its wings and the whole hoard, and take its place in the family.</p><button class="go" id="bPass">Pass the flame</button></div><div id="fam"></div><button id="bMute" class="go">Sound</button><button id="reset">Start over with a new egg</button></dialog>
 <script>
 {
 const $=i=>document.getElementById(i), H=36e5, DAY=24*H, rnd=Math.random;
@@ -214,7 +220,7 @@ async function connect(){
       if(s.metadata?.fromCache)return;
       clearTimeout(t);synced=true;
       const r=s.exists?JSON.parse(JSON.stringify(s.data())):null;
-      if(r&&(!S||(r.id===S.id?r.acted>S.acted:S.old!==r.id))){S={...egg(),...r};ready=true;sim();local();ui()}
+      if(r&&(!S||(r.id===S.id?r.acted>S.acted:S.old!==r.id))){{const first=!S;away=Date.now()-r.last;S={...egg(),...r};ready=true;sim();if(first)arrive();local();ui()}}
       else{if(!S)start();if(S.acted&&(!r||r.id!==S.id||r.acted<S.acted)){dirty=true;push()}}
     },()=>{clearTimeout(t);start()});
   }catch{clearTimeout(t);start()}
@@ -366,8 +372,8 @@ function dragon(x,y,st,o,P,t){
   head(hx,hy,hs,mix(mix(o.tilt||0,.45,b),.08,z),P,o,st);
   g.restore();
 }
-function flyer(x,y,st,flap,rot,P){
-  g.save();g.translate(x,y);g.rotate(rot);g.scale(.52,.52);
+function flyer(x,y,st,flap,rot,P,k=1){
+  g.save();g.translate(x,y);g.rotate(rot);g.scale(.52*k,.52*k);
   const f=flap,w=(k,far)=>{const c=far?P.m:P.n,ox=far?6:0;poly([[-8+ox,-2],[4+ox,-34*f*k],[-20+ox,-46*f*k],[-34+ox,-26*f*k],[-26+ox,-10*f*k]],c);dots(curve([[4+ox,-3,3],[5+ox,-34*f*k,2],[-20+ox,-46*f*k,1]]),far?P.d:P.b)};
   w(.9,true);
   tube([[-8,1,8],[-26,5,4.5],[-44,2,2.4],[-56,-3,1]],P);poly([[-53,-3],[-64,-10],[-66,2]],P.n);
@@ -413,6 +419,26 @@ function drawBits(dt){
 }
 
 /* ---------- acting ---------- */
+let roam=null,gaze=null,touched=Date.now(),away=S?Date.now()-S.last:0;
+const up=()=>S?.hatched&&!S.stone&&!S.asleep&&!S.sick;
+function takeoff(hold){if(!up()||G||trip||roam)return;quiz=null;anim=null;bits=[];roam={t:0,hold,x:W/2,y:GY*.3};px=tx=0}
+function callDown(then){if(!roam)return;if(then)roam.then=then;if(!roam.down){roam.down=roam.t;roam.fx=roam.x;roam.fy=roam.y;tune([784,988],.08,'triangle')}}
+function greet(){
+  const h=away/H,hr=new Date().getHours(),n=nm();away=0;petT=1.6;burst('heart',h>8?6:3);tune([523,659,784]);
+  tell(h>30?`${n} circled up there until it saw you.`:h>6?(hr<11?`Good morning! ${n} saw you wake up.`:hr>18?`${n} waited up for you.`:`${n} spotted you from the clouds.`):`${n} saw you and came straight down.`,4.5);
+}
+function roaming(dt,P,st,key,now){
+  roam.t+=dt;const t=roam.t;let x,y,k,rot=0,left;
+  if(!roam.down){
+    const a=t*.95+2.6,R=Math.min(W*.4,120);x=W/2+Math.cos(a)*R;y=GY*.34+Math.sin(a*2)*GY*.13;left=-Math.sin(a)<0;rot=clamp(Math.cos(a*2)*.3,-.3,.3);k=.62+Math.sin(a)*.22;
+    roam.x=x;roam.y=y;roam.k=k;roam.left=left;if(!roam.hold&&t>3.4)callDown();
+  }else{
+    const d=t-roam.down,q=clamp((d-.55)/1.25,0,1),e=q*q*(3-2*q);x=mix(roam.fx,W/2+10,e);y=mix(roam.fy,GY-34,e)+Math.sin(q*3.14)*8;k=mix(roam.k,1.15,e);left=q<.05?roam.left:roam.fx>W/2+10;rot=q>0&&q<.8?.3:-.15;
+    if(q>=1){const f=roam.then;roam=null;face=1;bow=.5;for(let i=0;i<14;i++)bits.push({c:['#fff','#d8c8c0','#a08c90'],x:cen()+rnd()*70-35,y:GY,vx:rnd()*50-25,vy:-rnd()*14,life:.6,max:.6,r:1.6});if(away)greet();else petT=.8;touched=Date.now();if(f)ACT[f]();ui();return}
+  }
+  g.clearRect(0,0,W,HH);const m=Math.round(W/2+10);flyer(m,y,st,.5+Math.sin(now*(roam.down?15:7))*.5,rot,P,k);stampLayer(P,key,left,Math.round(x));
+  if(roam.down&&t-roam.down<.7){cx.fillStyle='#160a1c';const a=Math.round(x+(left?-24:24)*k),b=Math.round(y-34*k);cx.fillRect(a-2,b-1,6,14);cx.fillStyle='#ffd84f';cx.fillRect(a,b+1,2,7);cx.fillRect(a,b+10,2,2)}
+}
 let trip=null,petT=0,stroke=0,last=null;
 const trips=()=>{S.did['at-'+S.place]=1;return Object.keys(S.did).filter(k=>k.startsWith('at-')&&k!=='at-home').length};
 let anim=null,note='',noteT=0,G=null,sleepK=0,bow=0;
@@ -427,7 +453,7 @@ const MOMENTS=[
  ['It can see itself in a puddle.','Tell it it is pretty','kind','It already knew.','Splash','bold','You are both soaked.'],
  ['A knight is lost and asks the way.','Give directions','kind','The knight sent a thank-you note.','Sneeze fire','bold','The knight found the way fast.']];
 const nature=()=>{const n=S.bold+S.kind,d=S.bold-S.kind;return n<2?'Still forming':d>1?'Bold':d<-1?'Gentle':'Cheeky'};
-const idle=()=>S.hatched&&!S.stone&&!S.asleep&&!S.sick&&!G&&!trip&&!anim&&!quiz&&!note&&!document.hidden&&!document.querySelector('dialog[open]');
+const idle=()=>S.hatched&&!S.stone&&!S.asleep&&!S.sick&&!G&&!trip&&!roam&&!anim&&!quiz&&!note&&!document.hidden&&!document.querySelector('dialog[open]');
 function moment(){S.moment=Date.now();const m=MOMENTS[rnd()*MOMENTS.length|0];tune([523,0,659],.12,'triangle');
   ask(m[0],[0,3].map(i=>[m[1+i],()=>{S[m[2+i]]++;S.joy=clamp(S.joy+8);petT=1.2;tell(m[3+i],5);burst(i?'star':'heart',4);acted()}]))}
 function guess(n=0,hit=0){
@@ -440,6 +466,7 @@ const nm=()=>S.name||'Your dragon';
 const play=(k,d,x)=>{anim={k,t:0,d,x}};
 function can(){
   if(!ready||trip)return false;
+  if(roam){callDown();return false}
   if(quiz){quiz=null;ui()}clearTimeout(guessT);
   if(!S.hatched){tell('First it has to hatch. Tap the egg.');return false}
   if(S.stone){tell(`${nm()} is stone. Rekindle it first.`);return false}
@@ -470,6 +497,7 @@ function feed(f){
 }
 function patAt(x,y){
   if(!ready||trip)return;
+  touched=Date.now();if(roam&&up())return callDown();
   if(G){if(!G.over){G.v=-88;G.flap=1;tune([520],.05)}return}
   if(!S.hatched){
     S.warm++;wob=1;tune([200+S.warm*30],.06);
@@ -483,8 +511,10 @@ function patAt(x,y){
 }
 const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*HH]};
 const onBody=(x,y)=>{const k=STAGE[stageOf(S.age)].s;return Math.abs(x-cen())<62*k&&y>GY-130*k&&y<=GY+4};
+const look2=e=>{const[x,y]=at(e);gaze={x,y,until:performance.now()/1000+4}};
+addEventListener('pointermove',look2);addEventListener('pointerdown',e=>{look2(e);touched=Date.now()},true);
 cv.addEventListener('pointerdown',e=>{last=at(e);stroke=0;try{cv.setPointerCapture(e.pointerId)}catch{}patAt(...last)});
-cv.addEventListener('pointermove',e=>{if(!last||!S?.hatched||S.asleep||S.stone||G||trip)return;const q=at(e);stroke+=Math.hypot(q[0]-last[0],q[1]-last[1]);last=q;if(onBody(...q)){petT=.6;if(stroke>26){stroke=0;patAt(...q)}}});
+cv.addEventListener('pointermove',e=>{if(!last||!S?.hatched||S.asleep||S.stone||G||trip||roam)return;const q=at(e);stroke+=Math.hypot(q[0]-last[0],q[1]-last[1]);last=q;if(onBody(...q)){petT=.6;if(stroke>26){stroke=0;patAt(...q)}}});
 for(const k of['pointerup','pointercancel'])cv.addEventListener(k,()=>last=null);
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!document.querySelector('dialog[open]')&&(G||e.target===document.body)){e.preventDefault();patAt(cen(),GY-40)}});
 const poopAt=i=>[W*.12,W*.88,W*.2,W*.8][i]|0;
@@ -522,6 +552,7 @@ function frame(ts){
   wob=Math.max(0,wob-dt*2);
   const st=STAGE[stageOf(S.age)],key=S.stone?'stone':S.form+S.wing,P=S.stone?BREED.stone:look(S.form,S.wing);
   if(G){flight(dt,P,st,now,key)}
+  else if(roam&&up())roaming(dt,P,st,key,now);
   else if(trip){trip.t+=dt;const k=trip.t;if(k>1.3&&S.place!==trip.to){S.place=trip.to;px=tx=0;face=1;acted()}
     const a=k<1.3?k/1.3:(k-1.3)/1.3,x=k<1.3?mix(W/2,W+45,a*a):mix(-45,W/2,1-(1-a)**2),y=k<1.3?mix(GY-34,34,a):mix(34,GY-34,a*a);
     g.clearRect(0,0,W,HH);flyer(x,y,st,.55+Math.sin(now*11)*.45,k<1.3?-.28:.16,P);stampLayer(P,key);
@@ -549,6 +580,7 @@ function frame(ts){
       const go=tx-px,moving=!S.asleep&&!S.stone&&!S.sick&&!anim&&Math.abs(go)>1;
       if(moving){face=go>0?1:-1;px+=clamp(go,-dt*46,dt*46);step2+=dt;o.wing=.9;o.flap=calm?0:Math.sin(step2*11)*.13;o.tilt=.1}
       const hop=moving&&!calm?Math.abs(Math.sin(step2*8))*5:0;
+      if(!moving&&!anim&&petT<=0&&gaze&&now<gaze.until&&up()){const dx=gaze.x-cen(),dy=gaze.y-(GY-85*st.s);if(!quiz&&Math.abs(dx)>30)face=Math.sign(dx);o.tilt=clamp(Math.atan2(dy,Math.max(30,Math.abs(dx)))*.6,-.5,.45);if(Math.random()>.02)o.eye='open'}
       if(petT>0){petT-=dt;o.eye='happy';o.tilt=-.22+(calm?0:Math.sin(now*5)*.05);o.wing=.95}
       dragon(Math.round(W/2+10),GY+3-hop,st,o,P,S.stone?0:now);
       stampLayer(P,key,face<0,cen());
@@ -563,12 +595,12 @@ function frame(ts){
     drawBits(dt);
   }
   if(flash>0){cx.globalAlpha=Math.min(1,flash)*(calm?.3:1);cx.fillStyle='#fff';cx.fillRect(0,0,W,HH);cx.globalAlpha=1;flash-=dt*1.6}
-  acc+=dt;if(acc>2){acc=0;sim();if(quiz&&(S.asleep||S.stone||S.sick))quiz=null;if(Date.now()-S.moment>4*H&&idle()&&rnd()<.25)moment();else ui()}
+  acc+=dt;if(acc>2){acc=0;sim();if(quiz&&(S.asleep||S.stone||S.sick))quiz=null;if(Date.now()-S.moment>4*H&&idle()&&rnd()<.25)moment();else if(Date.now()-touched>75e3&&idle())takeoff(true);else ui()}
 }
 
 /* ---------- interface ---------- */
 $('bars').innerHTML=BARS.map(([k,t])=>`<div>${t}<div class="bar" role="meter" aria-label="${t}" aria-valuemin="0" aria-valuemax="100" id="b-${k}"><i></i></div></div>`).join('');
-[['feed','Feed','meat'],['go','Go','globe'],['play','Play','play'],['wash','Wash','wash'],['fire','Fire','fire'],['sleep','Sleep','moon']].forEach(([k,t,i])=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=t;b.id='a-'+k;b.append(icon(i),s);b.onclick=()=>{if(G||trip)return;ACT[k]()};$('acts').append(b)});
+[['feed','Feed','meat'],['go','Go','globe'],['play','Play','play'],['wash','Wash','wash'],['fire','Fire','fire'],['sleep','Sleep','moon']].forEach(([k,t,i])=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=t;b.id='a-'+k;b.append(icon(i),s);b.onclick=()=>{if(G||trip)return;touched=Date.now();if(roam&&up())return callDown(k);ACT[k]()};$('acts').append(b)});
 for(const k in FOODS){const b=document.createElement('button'),[t,d,f]=FOODS[k];b.innerHTML=`<b>${t}</b><small>${d}<br>${f} breed</small>`;b.prepend(icon(k));b.onclick=()=>feed(k);$('foods').append(b)}
 $('gFly').prepend(icon('ruby'));$('gFly').onclick=()=>{$('dPlay').close();ACT.fly()};
 $('gGuess').prepend(icon('note'));$('gGuess').onclick=()=>{$('dPlay').close();if(!can())return;if(S.energy<5)return tell('Too tired to play. Let it sleep.');guess()};
@@ -597,8 +629,8 @@ function ui(){
   put($('name'),S.hatched?S.name||'No name':'An egg');
   put($('sub'),S.hatched?`${S.form==='wild'?'':FOODS[S.form][2]+' '}${S.form==='wild'?STAGE[i].n:STAGE[i].n.toLowerCase()}, day ${days()+1}`:'Tap it to warm it');
   const w=wishes();put($('bToday'),S.prize?'Today done':`Today ${w.filter(x=>x.d>=x.n).length}/3`);
-  put($('bMute'),S.mute?'Muted':'Sound');$('bMute').setAttribute('aria-pressed',S.mute);
-  put($('msg'),G?(G.over?note:`${G.score} gems. Tap to flap.`):note||quiz?.t||mood());
+  put($('bMute'),S.mute?'Turn sound on':'Turn sound off');$('bMute').setAttribute('aria-pressed',S.mute);
+  put($('msg'),G?(G.over?note:`${G.score} gems. Tap to flap.`):note||quiz?.t||(roam&&up()?roam.down?'It sees you!':roam.hold?`${nm()} is stretching its wings. Tap to call it.`:`${nm()} is up there somewhere.`:mood()));
   const c=$('cure');c.hidden=!!G||!!note||!!quiz||!(S.sick||S.stone);put(c,S.stone?'Rekindle':'Give medicine');
   [0,1].forEach(j=>{const b=$('q'+j),o=!G&&!note&&quiz?.o[j];b.hidden=!o;if(o){put(b,o[0]);b.onclick=()=>{quiz=null;o[1]();ui()}}});
   for(const[k]of BARS){const b=$('b-'+k),v=Math.round(S[k]);b.firstChild.style.width=v+'%';b.classList.toggle('low',v<30);b.setAttribute('aria-valuenow',v)}
@@ -630,9 +662,12 @@ function openWho(){
 $('who').onclick=openWho;
 $('namer').onsubmit=e=>{e.preventDefault();S.name=$('nm').value.trim();$('dWho').close();if(S.name)tell(`${S.name}. It likes that.`);acted()};
 $('reset').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to say goodbye to ${S.hatched?nm():'this egg'} forever`;return}const old=S.id,m=S.mute;S=egg();px=tx=0;face=1;S.old=old;S.mute=m;sim();note='';quiz=null;bits=[];$('dWho').close();acted()};
-addEventListener('visibilitychange',()=>{if(S&&ready){sim();local();ui();if(document.hidden)push()}});
-if(S){sim();ui()}
+let hid=Date.now();
+function arrive(){if(!S?.hatched||S.stone)return;away=Math.max(away,1);if(up())takeoff(false);else if(S.asleep)tell('It smiles in its sleep. It knows you are here.',5)}
+addEventListener('visibilitychange',()=>{if(S&&ready){if(!document.hidden){away=Date.now()-hid;if(away>6e4){sim();arrive()}}else hid=Date.now();sim();local();ui();if(document.hidden)push()}});
+if(S){sim();arrive();ui()}
 connect();
+if(!window.claude&&location.protocol==='https:')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 requestAnimationFrame(frame);
 }
 </script>

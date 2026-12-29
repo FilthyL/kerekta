@@ -192,10 +192,10 @@ const BARS=[['food','Food'],['joy','Joy'],['energy','Energy'],['clean','Clean'],
 /* ---------- state ---------- */
 const KEY='pocket-dragon-1';
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const egg=()=>({v:1,id:Date.now().toString(36)+rnd().toString(36).slice(2,7),name:'',hatched:false,warm:0,age:0,seen:0,form:'wild',food:70,joy:70,energy:90,clean:100,health:100,sick:false,stone:false,poop:0,gut:0,asleep:false,woke:0,diet:{meat:0,fish:0,chili:0,berry:0},kind:'',book:{},burnt:0,wing:'',family:[],bold:0,kind:0,moment:0,place:'home',streak:0,cared:'',day:'',did:{},prize:false,hoard:{},best:0,mute:false,last:Date.now(),acted:0,old:''});
+const egg=()=>({v:1,id:Date.now().toString(36)+rnd().toString(36).slice(2,7),name:'',hatched:false,warm:0,age:0,seen:0,form:'wild',food:70,joy:70,energy:90,clean:100,health:100,sick:false,stone:false,poop:0,gut:0,asleep:false,woke:0,diet:{meat:0,fish:0,chili:0,berry:0},kind:'',book:{},burnt:0,wing:'',family:[],bold:0,soft:0,moment:0,place:'home',streak:0,cared:'',day:'',did:{},prize:false,hoard:{},best:0,mute:false,last:Date.now(),acted:0,old:''});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
-const old=x=>{x={...egg(),...x};if(x.hatched&&!KIND[x.kind])x.kind='west';if(x.hatched&&x.form!=='wild')x.book={...x.book,[x.kind+'-'+x.form]:1};return x};
+const old=x=>{x={...egg(),...x};if(typeof x.kind==='number'){x.soft=x.kind;x.kind=''}if(x.hatched&&!KIND[x.kind])x.kind='west';if(x.hatched&&x.form!=='wild')x.book={...x.book,[x.kind+'-'+x.form]:1};return x};
 if(S)S=old(S);
 let ready=!!S;
 const stageOf=a=>STAGE.reduce((k,s,i)=>a>=s.at?i:k,0);
@@ -687,15 +687,15 @@ const trips=()=>{S.did['at-'+S.place]=1;return Object.keys(S.did).filter(k=>k.st
 let anim=null,note='',noteT=0,G=null,sleepK=0,bow=0;
 let quiz=null;const ask=(t,o)=>{quiz={t,o};note='';noteT=0;ui()};
 const MOMENTS=[
- ['It stole your sock and is very proud.','Let it keep it','kind','Sock added to the nest.','Chase it','bold','Best chase of its life.'],
- ['Thunder. It is looking at you.','Hug it','kind','The storm feels smaller now.','Roar back','bold','The thunder left first.'],
- ['A tiny bird landed on its nose.','Stay very still','kind','The bird napped for an hour.','Say hello','bold','HELLO. The bird is gone.'],
- ['It wants to jump off the big rock.','Hold its claw','kind','You jumped together.','Cheer','bold','It landed. Mostly.'],
- ['It found a lost lamb.','Take it home','kind','The lamb waved, probably.','Race it','bold','The lamb won.'],
- ['It is growling at its own shadow.','Explain shadows','kind','It said sorry to the shadow.','Growl too','bold','The shadow backed down.'],
- ['It can see itself in a puddle.','Tell it it is pretty','kind','It already knew.','Splash','bold','You are both soaked.'],
- ['A knight is lost and asks the way.','Give directions','kind','The knight sent a thank-you note.','Sneeze fire','bold','The knight found the way fast.']];
-const nature=()=>{const n=S.bold+S.kind,d=S.bold-S.kind;return n<2?'Still forming':d>1?'Bold':d<-1?'Gentle':'Cheeky'};
+ ['It stole your sock and is very proud.','Let it keep it','soft','Sock added to the nest.','Chase it','bold','Best chase of its life.'],
+ ['Thunder. It is looking at you.','Hug it','soft','The storm feels smaller now.','Roar back','bold','The thunder left first.'],
+ ['A tiny bird landed on its nose.','Stay very still','soft','The bird napped for an hour.','Say hello','bold','HELLO. The bird is gone.'],
+ ['It wants to jump off the big rock.','Hold its claw','soft','You jumped together.','Cheer','bold','It landed. Mostly.'],
+ ['It found a lost lamb.','Take it home','soft','The lamb waved, probably.','Race it','bold','The lamb won.'],
+ ['It is growling at its own shadow.','Explain shadows','soft','It said sorry to the shadow.','Growl too','bold','The shadow backed down.'],
+ ['It can see itself in a puddle.','Tell it it is pretty','soft','It already knew.','Splash','bold','You are both soaked.'],
+ ['A knight is lost and asks the way.','Give directions','soft','The knight sent a thank-you note.','Sneeze fire','bold','The knight found the way fast.']];
+const nature=()=>{const n=S.bold+S.soft,d=S.bold-S.soft;return n<2?'Still forming':d>1?'Bold':d<-1?'Gentle':'Cheeky'};
 const idle=()=>S.hatched&&!S.stone&&!S.asleep&&!S.sick&&!G&&!trip&&!roam&&!evo&&!Q&&!anim&&!quiz&&!note&&!document.hidden&&!document.querySelector('dialog[open]');
 function moment(){S.moment=Date.now();const m=MOMENTS[rnd()*MOMENTS.length|0];tune([523,0,659],.12,'triangle');
   ask(m[0],[0,3].map(i=>[m[1+i],()=>{S[m[2+i]]++;S.joy=clamp(S.joy+8);petT=1.2;tell(m[3+i],5);burst(i?'star':'heart',4);acted()}]))}

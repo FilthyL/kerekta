@@ -100,17 +100,18 @@ for (const kind of ['west', 'lung', 'wyvern', 'hydra', 'drake', 'lind', 'sea', '
     assert.match(await g.p.textContent('#sub'), /Mythic Ember/);
     await g.p.click('#bHoard'); assert.equal(await g.p.locator('#book canvas').count(), 8);
   });
-it('dragons saved before there were kinds are still there', { save: { ...grown, kind: undefined, hoard: { coin: 2 } } }, async g => {
+it('dragons saved before there were kinds are still there', { save: { ...grown, kind: 3, bold: 0, hoard: { coin: 2 } } }, async g => {
   await landed(g); assert.match(await g.p.textContent('#sub'), /^Ember dragon, day 6/); assert.equal(await g.run('S.hoard.coin'), 2);
+  assert.deepEqual(await g.run('[S.kind,S.soft]'), ['west', 3]);
 });
 it('Left or right plays five rounds', { save: grown }, async g => {
   await landed(g); await g.p.click('#a-play'); await g.p.click('#gGuess');
   for (let i = 0; i < 5; i++) { assert.match(await g.says(), new RegExp(`Round ${i + 1}`)); await g.p.click('#q0'); await g.wait(1500); }
   assert.match(await g.says(), /of 5/);
 });
-it('a moment shapes its nature', { save: grown }, async g => {
-  await landed(g); await g.run('moment()'); await g.p.click('#q1');
-  assert.equal(await g.run('S.bold'), 1);
+it('moments shape its nature and nothing else', { save: { ...grown, kind: 'lung' } }, async g => {
+  await landed(g); for (const q of ['#q1', '#q0', '#q0', '#q0', '#q0']) { await g.run('moment()'); await g.p.click(q); await g.wait(200); }
+  assert.deepEqual(await g.run('[S.bold,S.soft,S.kind,nature()]'), [1, 4, 'lung', 'Gentle']);
 });
 it('granting all three wishes brings one treasure', { save: grown }, async g => {
   await landed(g); await g.run('for(const w of wishes())did(w.k,w.n)'); await g.run("did('pat',50)");
@@ -140,6 +141,9 @@ it('an elder passes on its wings and hoard', { save: { ...grown, age: 15 * DAY, 
   assert.equal(await g.run("S.book['west-meat']"), 1);
   await g.p.click('#eggs [data-k=hydra]'); await g.wait(300);
   await g.p.click('#who'); assert.equal(await g.p.textContent('#fam b'), '<b>Vex');
+});
+it('a newborn has no nature yet', { save: { ...grown, kind: 'lung', form: 'wild', seen: 0, age: 1000 } }, async g => {
+  await landed(g); await g.p.click('#who'); assert.match(await g.p.textContent('#facts'), /Still forming/);
 });
 test('the account save follows you to a second device', async () => {
   const cloud = {}, a = await open(browser, { save: grown, cloud });

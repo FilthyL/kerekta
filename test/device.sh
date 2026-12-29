@@ -4,7 +4,8 @@
 set -euo pipefail
 APP=app.pocketdragon
 say() { echo "::notice title=Emulator::$*"; }
-shot() { adb exec-out screencap -p > "$1.png" || true; }
+# Saved as an artifact, and printed so the log alone is enough to see it.
+shot() { adb exec-out screencap -p > "$1.png" || true; echo "PNG $1 $(base64 -w0 "$1.png")"; }
 fail() { shot failed; adb logcat -d | grep -iE 'chromium|AndroidRuntime' | tail -40 || true; cat ui.xml 2>/dev/null || true; echo "::error title=Emulator::$*"; exit 1; }
 look() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > ui.xml; }
 sees() { look; [ "$(grep -c "$1" ui.xml)" -gt 0 ]; }
@@ -15,7 +16,7 @@ start() { adb shell am start -W -n $APP/.MainActivity >/dev/null; }
 tap() { look; python3 - "$1" <<'PY' | xargs adb shell input tap
 import re, sys
 for n in re.findall(r'<node [^>]*>', open('ui.xml').read()):
-    if re.search(r'(text|content-desc)="' + sys.argv[1], n):
+    if re.search(r'(text|content-desc)="' + sys.argv[1], n) or sys.argv[1] in n:
         a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()); print((a + c) // 2, (b + d) // 2); break
 PY
 }
@@ -29,8 +30,8 @@ read -r W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' 
 shot 1-egg
 for _ in $(seq 20); do adb shell input tap $((W / 2)) $((H * 60 / 100)); done
 sleep 7; shot 2-hatched
-until_true 10 sees 'Name your dragon' || fail 'the egg did not hatch'
-tap 'Name your dragon'; adb shell input text Vex; sleep 1; tap 'Save'
+until_true 10 sees 'Still forming' || fail 'the egg did not hatch'
+tap 'class="android.widget.EditText"'; sleep 1; adb shell input text Vex; sleep 1; tap 'Save'
 until_true 10 sees 'Hatchling, day 1' || fail 'it did not take its name'
 say 'An egg hatched and took a name'
 

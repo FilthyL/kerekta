@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pocket dragon</title>
-<meta name="claude:search" content="A virtual pet game in the style of a Tamagotchi, starring a pixel art dragon. Hatch an egg, then pet, feed, wash, fly and tuck in the dragon, and take it to six places from a beach to the moon, each day as it grows in real time. Its diet decides which of four breeds it becomes, and daily wishes earn treasure for its hoard. Full-screen pixel mountains follow the time of day above a red control panel.">
+<meta name="claude:search" content="A virtual pet game in the style of a Tamagotchi, starring a pixel art dragon. Hatch an egg, then pet, feed, wash, fly and tuck in the dragon, and take it to six places from a beach to the moon, each day as it grows in real time. Its diet picks one of four breeds, daily wishes earn treasure, and an elder leaves an egg that inherits its wings. Full-screen pixel mountains follow the time of day above a red control panel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
@@ -25,7 +25,7 @@ canvas{image-rendering:pixelated}
 h1{margin:0;font-size:22px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sub{font:600 13px/1.3 Nunito,sans-serif;display:block}
 #say{position:absolute;inset:auto 12px 10px;margin:auto;width:fit-content;max-width:calc(100% - 24px);background:var(--pale);border-radius:6px;padding:6px 14px;text-align:center;pointer-events:none}
-#say button{pointer-events:auto;background:var(--deep);color:#fff;border-radius:6px;padding:0 14px;margin:4px 0 4px 10px}
+#say:has(#q0:not([hidden])) #msg{display:block}#say button{pointer-events:auto;background:var(--deep);color:#fff;border-radius:6px;padding:0 14px;margin:4px 0 4px 10px}
 #panel{border-top:6px solid var(--deep);padding:14px max(12px,calc(50vw - 380px)) max(14px,env(safe-area-inset-bottom))}
 #bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px;font-size:14px;font-weight:800}
 .bar{height:12px;margin-top:3px;background:var(--ink);padding:2px;border-radius:3px}
@@ -53,7 +53,7 @@ p{margin:0 0 12px}
 #namer{display:flex;gap:8px;margin:0 0 14px;clear:both}
 #nm{flex:1;height:44px;font-size:16px;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:0 12px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dd{margin:0;font-weight:800}
-#reset{background:none;text-decoration:underline;padding:0}
+#pass{margin-bottom:16px}#fam div{display:flex;gap:12px;align-items:center;margin-bottom:10px}#fam canvas{width:72px;height:72px;flex:none;background:#9bd8ea;border-radius:8px}#reset{background:none;text-decoration:underline;padding:0}
 @media(max-width:520px){#acts{gap:6px}#acts button{font-size:15px}}
 @media(max-height:560px){#acts canvas{display:none}#panel{padding-top:8px}#bars{margin-bottom:8px}}
 </style>
@@ -67,17 +67,18 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px}dd{m
     <button id="bHoard" class="px">Hoard</button>
     <button id="bMute" class="px">Sound</button>
   </div>
-  <div id="say" role="status"><span id="msg">Looking for your dragon…</span><button id="cure" hidden></button></div>
+  <div id="say" role="status"><span id="msg">Looking for your dragon…</span><button id="cure" hidden></button><button id="q0" hidden></button><button id="q1" hidden></button></div>
 </main>
 <section id="panel" aria-label="Care">
   <div id="bars"></div>
   <div id="acts"></div>
 </section>
 <dialog id="dFeed" aria-labelledby="h1"><button class="x">Close</button><h2 id="h1">What's for dinner?</h2><p>Its favourite food while small decides the breed it grows into.</p><div class="list" id="foods"></div></dialog>
+<dialog id="dPlay" aria-labelledby="h6"><button class="x">Close</button><h2 id="h6">Play what?</h2><div class="list"><button id="gFly"><b>Sky dash</b><small>Tap to flap, dodge the rocks, catch gems</small></button><button id="gGuess"><b>Left or right</b><small>Guess which way it will look</small></button></div></dialog>
 <dialog id="dGo" aria-labelledby="h5"><button class="x">Close</button><h2 id="h5">Where to?</h2><p>Something is hidden at every stop, every day.</p><div class="list" id="places"></div></dialog>
 <dialog id="dToday" aria-labelledby="h2"><button class="x">Close</button><h2 id="h2">Today's wishes</h2><p>Grant all three and it brings home a treasure.</p><div id="wishes"></div><p id="streak"></p></dialog>
 <dialog id="dHoard" aria-labelledby="h3"><button class="x">Close</button><h2 id="h3">The hoard</h2><p id="hcount"></p><div id="hoard"></div></dialog>
-<dialog id="dWho" aria-labelledby="h4"><button class="x">Close</button><h2 id="h4">Your dragon</h2><form id="namer"><input id="nm" maxlength="14" aria-label="Dragon's name" placeholder="Name your dragon" autocomplete="off"><button class="go">Save</button></form><dl id="facts"></dl><button id="reset">Start over with a new egg</button></dialog>
+<dialog id="dWho" aria-labelledby="h4"><button class="x">Close</button><h2 id="h4">Your dragon</h2><form id="namer"><input id="nm" maxlength="14" aria-label="Dragon's name" placeholder="Name your dragon" autocomplete="off"><button class="go">Save</button></form><dl id="facts"></dl><div id="pass" hidden><p>It is old enough to pass the flame. It will leave you an egg with its wings and the whole hoard, and take its place in the family.</p><button class="go" id="bPass">Pass the flame</button></div><div id="fam"></div><button id="reset">Start over with a new egg</button></dialog>
 <script>
 {
 const $=i=>document.getElementById(i), H=36e5, DAY=24*H, rnd=Math.random;
@@ -131,6 +132,7 @@ const BREED={
  berry:{d:'#7a76ab',b:'#cfd0ee',l:'#ffffff',m:'#5b4a9a',n:'#a894e2',c:'#ffe1ee',e:'#ff5a8c',h:'#ffd36b',f:['#ffffff','#ffc4e4','#a894e2']},
  meat:{d:'#1a1526',b:'#3a3350',l:'#7a6f9c',m:'#7c1533',n:'#d22f45',c:'#c79a4a',e:'#ff4a3a',h:'#e6b84f',f:['#ffd9f0','#ff4f7e','#8a1f6a']},
  stone:{d:'#55586a',b:'#83889a',l:'#b5bac8',m:'#666a7c',n:'#989db0',c:'#a7acbb',e:'#55586a',h:'#b5bac8',f:['#fff','#ccc','#999']}};
+const looks={},look=(f,w)=>looks[f+w]??=!w||!BREED[w]?BREED[f]:f===w?{...BREED[f],h:'#ffd84f'}:{...BREED[f],m:BREED[w].m,n:BREED[w].n};
 const STAGE=[{n:'Hatchling',at:0,s:.66,head:1.6,neck:.3,wing:.5,horn:.4},{n:'Youngling',at:DAY,s:.84,head:1.2,neck:.72,wing:.78,horn:.8},{n:'Dragon',at:4*DAY,s:1,head:1,neck:1,wing:1,horn:1.1},{n:'Elder dragon',at:14*DAY,s:1.06,head:1,neck:1.08,wing:1.04,horn:1.6}];
 const LOOT={coin:'Lucky coin',ruby:'Heart ruby',crown:'Lost crown',ring:'Frost ring',goblet:"King's goblet",sword:"Knight's sword",key:'Key to nowhere',skull:'Polite skull',star:'Fallen star',shell:'Singing shell',pearl:'Storm pearl',lamp:'Empty lamp'};
 const PLACE={
@@ -146,7 +148,7 @@ const BARS=[['food','Food'],['joy','Joy'],['energy','Energy'],['clean','Clean'],
 /* ---------- state ---------- */
 const KEY='pocket-dragon-1';
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const egg=()=>({v:1,id:Date.now().toString(36)+rnd().toString(36).slice(2,7),name:'',hatched:false,warm:0,age:0,seen:0,form:'wild',food:70,joy:70,energy:90,clean:100,health:100,sick:false,stone:false,poop:0,gut:0,asleep:false,woke:0,diet:{meat:0,fish:0,chili:0,berry:0},place:'home',streak:0,cared:'',day:'',did:{},prize:false,hoard:{},best:0,mute:false,last:Date.now(),acted:0,old:''});
+const egg=()=>({v:1,id:Date.now().toString(36)+rnd().toString(36).slice(2,7),name:'',hatched:false,warm:0,age:0,seen:0,form:'wild',food:70,joy:70,energy:90,clean:100,health:100,sick:false,stone:false,poop:0,gut:0,asleep:false,woke:0,diet:{meat:0,fish:0,chili:0,berry:0},wing:'',family:[],bold:0,kind:0,moment:0,place:'home',streak:0,cared:'',day:'',did:{},prize:false,hoard:{},best:0,mute:false,last:Date.now(),acted:0,old:''});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(S)S={...egg(),...S};
@@ -377,15 +379,15 @@ function eggArt(x,y,t){
   g.save();g.translate(x,y-26);const k=S.warm/14,sh=wob>0?Math.sin(t*38)*wob*.16:calm?0:Math.sin(t*2)*.02;g.translate(0,26);g.rotate(sh);g.translate(0,-26);
   const sc=(c,a,b,dx=0,dy=0)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<40;i++){const u=i/40*6.283,r=1-.16*Math.sin(u)*-1;g.lineTo(dx+Math.cos(u)*a*(1+.14*Math.sin(u)),dy+Math.sin(u)*b)}g.closePath();g.fill()};
   sc('#173a55',23,29);sc('#256a80',19,25,2,-2);g.save();g.beginPath();g.ellipse(0,0,24,29,0,0,7);g.clip();
-  for(let r=-3;r<4;r++)for(let c=-3;c<4;c++){const a=c*12+(r&1)*6,b=r*9;if((a/23)**2+(b/28)**2<.85)poly([[a-5,b-3],[a+5,b-3],[a,b+5]],a+b>4?'#173a55':'#5cc0b4')}g.restore();
+  for(let r=-3;r<4;r++)for(let c=-3;c<4;c++){const a=c*12+(r&1)*6,b=r*9;if((a/23)**2+(b/28)**2<.85)poly([[a-5,b-3],[a+5,b-3],[a,b+5]],a+b>4?'#173a55':S.wing?look('wild',S.wing).n:'#5cc0b4')}g.restore();
   if(k>.25){const c=[[-20,2],[-13,-5],[-8,3],[-1,-6],[5,2],[11,-6],[20,0]].slice(0,Math.ceil(k*7)+1);g.strokeStyle='#ffe45c';g.lineWidth=2;g.beginPath();c.forEach(p=>g.lineTo(...p));g.stroke()}
   g.restore();
 }
 /* snap the soft drawing to a hard pixel palette, with an outline */
 let palKey='',pal=[],memo=new Map();
 let face=1,px=0,tx=0,step2=0;
-function stampLayer(P,key,flip){
-  if(key!==palKey){palKey=key;memo=new Map();pal=[...new Set([...Object.values(P).flat(),'#160a1c','#ffffff','#7a1030','#173a55','#256a80','#5cc0b4','#ffe45c'])].filter(h=>h.length===7).map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))}
+function stampLayer(P,key,flip,at){
+  if(key!==palKey){palKey=key;memo=new Map();pal=[...new Set([...Object.values(P).flat(),S.wing?look('wild',S.wing).n:'#5cc0b4','#160a1c','#ffffff','#7a1030','#173a55','#256a80','#5cc0b4','#ffe45c'])].filter(h=>h.length===7).map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))}
   const im=g.getImageData(0,0,W,HH),d=im.data,a=new Uint8Array(W*HH);
   for(let i=0,q=0;q<a.length;i+=4,q++){
     if(d[i+3]<128){d[i+3]=0;continue}
@@ -393,7 +395,7 @@ function stampLayer(P,key,flip){
     if(!c){let m=1e9;for(const p of pal){const e=(p[0]-d[i])**2*.9+(p[1]-d[i+1])**2*1.4+(p[2]-d[i+2])**2*.7;if(e<m){m=e;c=p}}memo.set(k,c)}
     d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}
   for(let q=0;q<a.length;q++)if(!a[q]){const x=q%W;if(x&&a[q-1]||x<W-1&&a[q+1]||a[q-W]||a[q+W]){const i=q*4;d[i]=22;d[i+1]=10;d[i+2]=28;d[i+3]=255}}
-  g.putImageData(im,0,0);if(flip){cx.save();cx.translate(2*cen(),0);cx.scale(-1,1);cx.drawImage(lay,0,0);cx.restore();mouth=[2*cen()-mouth[0],mouth[1]]}else cx.drawImage(lay,0,0);
+  g.putImageData(im,0,0);if(at!=null){const m=Math.round(W/2+10);cx.save();if(flip){cx.translate(at+m,0);cx.scale(-1,1);mouth=[at+m-mouth[0],mouth[1]]}else{cx.translate(at-m,0);mouth=[mouth[0]+at-m,mouth[1]]}cx.drawImage(lay,0,0);cx.restore()}else cx.drawImage(lay,0,0);
 }
 
 /* ---------- particles ---------- */
@@ -405,7 +407,8 @@ function puff(P){const pw=stageOf(S.age);for(let i=0;i<2+pw*2;i++)bits.push({c:P
 function drawBits(dt){
   bits=bits.filter(b=>(b.life-=dt)>0).slice(-260);
   for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(b.s){const s=spr[b.s];cx.drawImage(s,Math.round(b.x-s.width/2),Math.round(b.y-s.height/2))}
+    if(b.f){cx.fillStyle='#fff';cx.fillRect(Math.round(b.x),Math.round(b.y),b.vy>34?2:1,b.vy>34?2:1)}
+    else if(b.s){const s=spr[b.s];cx.drawImage(s,Math.round(b.x-s.width/2),Math.round(b.y-s.height/2))}
     else{const k=1-b.life/b.max,r=Math.round(b.r*(1+k*2.6));cx.fillStyle=b.c[k<.35?0:k<.65?1:2];cx.fillRect(Math.round(b.x)-r+1,Math.round(b.y)-r,r*2-2||1,r*2);cx.fillRect(Math.round(b.x)-r,Math.round(b.y)-r+1,r*2,r*2-2||1)}}
 }
 
@@ -413,11 +416,31 @@ function drawBits(dt){
 let trip=null,petT=0,stroke=0,last=null;
 const trips=()=>{S.did['at-'+S.place]=1;return Object.keys(S.did).filter(k=>k.startsWith('at-')&&k!=='at-home').length};
 let anim=null,note='',noteT=0,G=null,sleepK=0,bow=0;
+let quiz=null;const ask=(t,o)=>{quiz={t,o};ui()};
+const MOMENTS=[
+ ['It stole your sock and is very proud.','Let it keep it','kind','Sock added to the nest.','Chase it','bold','Best chase of its life.'],
+ ['Thunder. It is looking at you.','Hug it','kind','The storm feels smaller now.','Roar back','bold','The thunder left first.'],
+ ['A tiny bird landed on its nose.','Stay very still','kind','The bird napped for an hour.','Say hello','bold','HELLO. The bird is gone.'],
+ ['It wants to jump off the big rock.','Hold its claw','kind','You jumped together.','Cheer','bold','It landed. Mostly.'],
+ ['It found a lost lamb.','Take it home','kind','The lamb waved, probably.','Race it','bold','The lamb won.'],
+ ['It is growling at its own shadow.','Explain shadows','kind','It said sorry to the shadow.','Growl too','bold','The shadow backed down.'],
+ ['It can see itself in a puddle.','Tell it it is pretty','kind','It already knew.','Splash','bold','You are both soaked.'],
+ ['A knight is lost and asks the way.','Give directions','kind','The knight sent a thank-you note.','Sneeze fire','bold','The knight found the way fast.']];
+const nature=()=>{const n=S.bold+S.kind,d=S.bold-S.kind;return n<2?'Still forming':d>1?'Bold':d<-1?'Gentle':'Cheeky'};
+const idle=()=>S.hatched&&!S.stone&&!S.asleep&&!S.sick&&!G&&!trip&&!anim&&!quiz&&!note&&!document.hidden&&!document.querySelector('dialog[open]');
+function moment(){S.moment=Date.now();const m=MOMENTS[rnd()*MOMENTS.length|0];tune([523,0,659],.12,'triangle');
+  ask(m[0],[0,3].map(i=>[m[1+i],()=>{S[m[2+i]]++;S.joy=clamp(S.joy+8);petT=1.2;tell(m[3+i],5);burst(i?'star':'heart',4);acted()}]))}
+function guess(n=0,hit=0){
+  if(n===5){S.joy=clamp(S.joy+8+hit*5);S.energy=clamp(S.energy-4);tell(hit>=3?`${hit} of 5! You read it like a book.`:`${hit} of 5. It is very pleased with itself.`,5);if(hit>=3)burst('star',6);tune(hit>=3?[523,659,784]:[330,262]);return acted()}
+  px=tx=0;ask(`Round ${n+1} of 5. Which way will it look?`,[['Left',-1],['Right',1]].map(([l,d])=>[l,()=>{face=rnd()<.5?-1:1;const ok=face===d;petT=ok?1.2:0;tune(ok?[700,900]:[260,200]);if(ok){hit++;burst('heart',3)}tell(ok?'Yes!':'Ha! Other way.',1.2);guessT=setTimeout(()=>S.asleep||S.stone||G||trip||guess(n+1,hit),1250)}]));
+}
+let guessT=0;
 const tell=(m,s=3.5)=>{note=m;noteT=s;ui()};
 const nm=()=>S.name||'Your dragon';
 const play=(k,d,x)=>{anim={k,t:0,d,x}};
 function can(){
   if(!ready||trip)return false;
+  if(quiz){quiz=null;ui()}clearTimeout(guessT);
   if(!S.hatched){tell('First it has to hatch. Tap the egg.');return false}
   if(S.stone){tell(`${nm()} is stone. Rekindle it first.`);return false}
   if(S.asleep){tell(`Shh. ${nm()} is asleep. Wake it first.`);return false}
@@ -425,7 +448,8 @@ function can(){
 }
 const ACT={
  feed(){if(can())$('dFeed').showModal()},
- fly(){if(!can())return;if(S.sick)return tell('Too sick to fly. Medicine first.');if(S.energy<12)return tell('Too tired to fly. Let it sleep.');
+ play(){if(!can())return;if(S.sick)return tell('Too sick to play. Medicine first.');$('dPlay').showModal()},
+ fly(){if(!can())return;if(S.energy<12)return tell('Too tired to fly. Let it sleep.');
   G={y:HH*.4,v:-60,x:0,t:0,score:0,rocks:[],gems:[],next:W*.9,flap:0,over:false};bits=[];tune([392,523,659]);ui()},
  wash(){if(!can())return;S.clean=100;S.poop=0;S.joy=clamp(S.joy+4);play('wash',2.4);tell('Squeaky clean, every scale.');tune([880,988,1175,988,1175],.1,'sine');did('wash')},
  fire(){if(!can())return;if(S.energy<5)return tell('Not a spark left. Let it sleep.');S.energy=clamp(S.energy-3);S.joy=clamp(S.joy+3);play('fire',1.7);tell(['A proud little spark!','Whoosh! Getting good at that.','Stand well back.','The mountain remembers this one.'][stageOf(S.age)]);tune([160,140,120,100,90,80],.13,'sawtooth');did('fire')},
@@ -449,11 +473,11 @@ function patAt(x,y){
   if(G){if(!G.over){G.v=-88;G.flap=1;tune([520],.05)}return}
   if(!S.hatched){
     S.warm++;wob=1;tune([200+S.warm*30],.06);
-    if(S.warm>=14){S.hatched=true;S.last=Date.now();S.woke=Date.now();S.seen=0;flash=1;burst('star',8);burst('heart',4);tune([262,330,392,523,659,784]);tell('It hatched! It thinks you are its parent.',6);setTimeout(()=>openWho(),1900)}
+    if(S.warm>=14){S.hatched=true;S.last=Date.now();S.woke=Date.now();S.moment=Date.now()-4*H+4e5;S.seen=0;flash=1;burst('star',8);burst('heart',4);tune([262,330,392,523,659,784]);tell('It hatched! It thinks you are its parent.',6);setTimeout(()=>openWho(),1900)}
     acted();return}
   if(S.stone)return;
   for(let i=0;i<S.poop;i++){const p=poopAt(i);if(Math.abs(x-p)<9&&y>GY-14){S.poop--;S.clean=clamp(S.clean+8);tell('Better. Thank you.');tune([700,900]);acted();return}}
-  if(!onBody(x,y)){if(!S.asleep&&!S.sick){const l=W/2-30;tx=clamp(x-W/2,-l,l);tune([260,300],.05,'triangle')}return}
+  if(!onBody(x,y)){if(!S.asleep&&!S.sick){const l=Math.max(24,W/2-48);tx=clamp(x-W/2,-l,l);tune([260,300],.05,'triangle')}return}
   if(S.asleep){tell('It mumbles and curls up tighter.');bits.push({s:'zed',x,y,vx:4,vy:-14,life:1.5});return}
   S.joy=clamp(S.joy+1.5);bits.push({s:'heart',x,y:y-4,vx:rnd()*10-5,vy:-24,life:1.1});petT=1;tune([600+rnd()*200],.07,'triangle');did('pat');
 }
@@ -466,7 +490,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!document.querySe
 const poopAt=i=>[W*.12,W*.88,W*.2,W*.8][i]|0;
 
 /* ---------- flight game ---------- */
-function flight(dt,P,st,now){
+function flight(dt,P,st,now,key){
   const X=W*.28,sp=58+Math.min(40,G.t*1.1),gap=Math.max(58,78-G.t*.3);
   if(!G.over){
     G.t+=dt;G.x+=sp*dt;G.v+=235*dt;G.y+=G.v*dt;G.flap=Math.max(0,G.flap-dt*3);if(G.y<14){G.y=14;G.v=0}
@@ -479,7 +503,7 @@ function flight(dt,P,st,now){
   cx.fillStyle=HILL[phase()][3];
   for(const r of G.rocks){const x=r.x-G.x;for(let i=-13;i<=13;i++){const k=Math.abs(i)*1.4+hash(i+r.x|0)*3;const c=HILL[phase()];cx.fillStyle=i<-4?c[3]:i<7?c[4]:c[3];cx.fillRect(Math.round(x+i),0,1,Math.round(r.a-k));cx.fillRect(Math.round(x+i),Math.round(r.b+k),1,HH)}}
   for(const m of G.gems)cx.drawImage(spr.ruby,Math.round(m.x-G.x-4),Math.round(m.y-4+Math.sin(now*4+m.x)*2));
-  g.clearRect(0,0,W,HH);flyer(X,G.y,st,G.flap>0?1-G.flap*1.7:.55+Math.sin(now*9)*.4,clamp(G.v/400,-.3,.4),P);stampLayer(P,S.form);
+  g.clearRect(0,0,W,HH);flyer(X,G.y,st,G.flap>0?1-G.flap*1.7:.55+Math.sin(now*9)*.4,clamp(G.v/400,-.3,.4),P);stampLayer(P,key);
 }
 function land(){
   const n=G.score,rec=n>S.best;S.best=Math.max(S.best,n);S.joy=clamp(S.joy+10+n*2);S.energy=clamp(S.energy-10);S.food=clamp(S.food-4);
@@ -496,11 +520,11 @@ function frame(ts){
   if(!S){return}
   if(noteT>0&&(noteT-=dt)<=0){note='';ui()}
   wob=Math.max(0,wob-dt*2);
-  const st=STAGE[stageOf(S.age)],key=S.stone?'stone':S.form,P=BREED[key];
-  if(G){flight(dt,P,st,now)}
+  const st=STAGE[stageOf(S.age)],key=S.stone?'stone':S.form+S.wing,P=S.stone?BREED.stone:look(S.form,S.wing);
+  if(G){flight(dt,P,st,now,key)}
   else if(trip){trip.t+=dt;const k=trip.t;if(k>1.3&&S.place!==trip.to){S.place=trip.to;px=tx=0;face=1;acted()}
     const a=k<1.3?k/1.3:(k-1.3)/1.3,x=k<1.3?mix(W/2,W+45,a*a):mix(-45,W/2,1-(1-a)**2),y=k<1.3?mix(GY-34,34,a):mix(34,GY-34,a*a);
-    g.clearRect(0,0,W,HH);flyer(x,y,st,.55+Math.sin(now*11)*.45,k<1.3?-.28:.16,P);stampLayer(P,S.form);
+    g.clearRect(0,0,W,HH);flyer(x,y,st,.55+Math.sin(now*11)*.45,k<1.3?-.28:.16,P);stampLayer(P,key);
     if(k>=2.6){trip=null;const n=trips();tell(`${PLACE[S.place][0]}! ${S.did['dig-'+S.place]?'It knows this place.':'Something glints over there.'}`,5);if(n>(S.did.trip||0)){S.joy=clamp(S.joy+8);did('trip',n-(S.did.trip||0))}else acted()}}
   else{
     // hoard lies around the dragon
@@ -526,26 +550,28 @@ function frame(ts){
       if(moving){face=go>0?1:-1;px+=clamp(go,-dt*46,dt*46);step2+=dt;o.wing=.9;o.flap=calm?0:Math.sin(step2*11)*.13;o.tilt=.1}
       const hop=moving&&!calm?Math.abs(Math.sin(step2*8))*5:0;
       if(petT>0){petT-=dt;o.eye='happy';o.tilt=-.22+(calm?0:Math.sin(now*5)*.05);o.wing=.95}
-      dragon(cen(),GY+3-hop,st,o,P,S.stone?0:now);
-      stampLayer(P,key,face<0);
+      dragon(Math.round(W/2+10),GY+3-hop,st,o,P,S.stone?0:now);
+      stampLayer(P,key,face<0,cen());
       if(!S.did['dig-'+S.place]&&!S.stone){const x=glint(),y=GY+2,q=Math.floor(now*3)%3;cx.fillStyle='#fff';cx.fillRect(x,y-3-q,1,7+q*2);cx.fillRect(x-3-q,y,7+q*2,1);cx.fillStyle='#ffd84f';cx.fillRect(x-1,y-1,3,3);
-        if(!moving&&!S.asleep&&!anim&&Math.abs(cen()-x)<32&&Math.abs(px)>4){const l=PLACE[S.place][3];S.did['dig-'+S.place]=1;S.joy=clamp(S.joy+10);S.food=clamp(S.food+5);tell(l[rnd()*l.length|0],5);bits.push(...[0,1,2,3].map(()=>({s:'heart',x:x+rnd()*20-10,y:GY-20,vx:rnd()*14-7,vy:-22,life:1.5})));tune([523,784,659,988]);acted()}}
+        if(!moving&&!S.asleep&&!anim&&Math.abs(cen()-x)<50&&Math.abs(px)>4&&Math.sign(px)===Math.sign(x-W/2)){const l=PLACE[S.place][3];S.did['dig-'+S.place]=1;S.joy=clamp(S.joy+10);S.food=clamp(S.food+5);tell(l[rnd()*l.length|0],5);bits.push(...[0,1,2,3].map(()=>({s:'heart',x:x+rnd()*20-10,y:GY-20,vx:rnd()*14-7,vy:-22,life:1.5})));tune([523,784,659,988]);acted()}}
       if(anim?.k==='eat'){const k=anim.t/anim.d,s=spr[anim.x],w=Math.ceil(s.width*(k<.3?1:k<.5?.7:k<.7?.4:0));if(w)cx.drawImage(s,s.width-w,0,w,s.height,Math.round(mouth[0]+(face<0?-s.width:1)+s.width-w),GY-6,w,s.height)}
       if(o.fire)puff(P);
       if(S.asleep&&rnd()<dt*.8)bits.push({s:'zed',x:mouth[0]-4,y:mouth[1]-14,vx:5,vy:-11,life:2.4});
       if(!S.asleep&&!S.stone&&!S.sick&&S.joy>75&&rnd()<dt*.12)bits.push({s:'note',x:mouth[0],y:mouth[1]-14,vx:7,vy:-13,life:1.8});
     }
-    if(S.place==='frost'&&!calm&&rnd()<dt*W/9)bits.push({c:['#fff','#fff','#fff'],x:rnd()*W,y:0,vx:-6+rnd()*8,vy:26+rnd()*16,life:HH/26,max:1e9,r:.9});
+    if(S.place==='frost'&&!calm&&rnd()<dt*W/9)bits.push({f:1,x:rnd()*W,y:0,vx:-6+rnd()*8,vy:26+rnd()*16,life:HH/26});
     drawBits(dt);
   }
   if(flash>0){cx.globalAlpha=Math.min(1,flash)*(calm?.3:1);cx.fillStyle='#fff';cx.fillRect(0,0,W,HH);cx.globalAlpha=1;flash-=dt*1.6}
-  acc+=dt;if(acc>2){acc=0;sim();ui()}
+  acc+=dt;if(acc>2){acc=0;sim();if(quiz&&(S.asleep||S.stone||S.sick))quiz=null;if(Date.now()-S.moment>4*H&&idle()&&rnd()<.25)moment();else ui()}
 }
 
 /* ---------- interface ---------- */
 $('bars').innerHTML=BARS.map(([k,t])=>`<div>${t}<div class="bar" role="meter" aria-label="${t}" aria-valuemin="0" aria-valuemax="100" id="b-${k}"><i></i></div></div>`).join('');
-[['feed','Feed','meat'],['go','Go','globe'],['fly','Fly','play'],['wash','Wash','wash'],['fire','Fire','fire'],['sleep','Sleep','moon']].forEach(([k,t,i])=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=t;b.id='a-'+k;b.append(icon(i),s);b.onclick=()=>{if(G||trip)return;ACT[k]()};$('acts').append(b)});
+[['feed','Feed','meat'],['go','Go','globe'],['play','Play','play'],['wash','Wash','wash'],['fire','Fire','fire'],['sleep','Sleep','moon']].forEach(([k,t,i])=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=t;b.id='a-'+k;b.append(icon(i),s);b.onclick=()=>{if(G||trip)return;ACT[k]()};$('acts').append(b)});
 for(const k in FOODS){const b=document.createElement('button'),[t,d,f]=FOODS[k];b.innerHTML=`<b>${t}</b><small>${d}<br>${f} breed</small>`;b.prepend(icon(k));b.onclick=()=>feed(k);$('foods').append(b)}
+$('gFly').prepend(icon('ruby'));$('gFly').onclick=()=>{$('dPlay').close();ACT.fly()};
+$('gGuess').prepend(icon('note'));$('gGuess').onclick=()=>{$('dPlay').close();if(!can())return;if(S.energy<5)return tell('Too tired to play. Let it sleep.');guess()};
 for(const k in PLACE){const b=document.createElement('button');b.dataset.k=k;b.innerHTML=`<b>${PLACE[k][0]}</b><small></small>`;b.prepend(icon(PLACE[k][2]));b.onclick=()=>{$('dGo').close();if(!can())return;trip={t:0,to:k};bits=[];S.energy=clamp(S.energy-4);tell('Hold on tight.',2.4);tune([330,392,494,587],.12,'triangle')};$('places').append(b)}
 document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})});
 const days=()=>Math.floor(S.age/DAY);
@@ -560,7 +586,8 @@ function mood(){
   if(S.poop>1||S.clean<30)return `${n} would like a wash.`;
   if(S.joy<35)return `${n} is bored. Fly somewhere?`;
   if(!S.prize)return `${n} has wishes today.`;
-  return `${n} is content on its hoard.`;
+  if(stageOf(S.age)===3)return `${n} could pass the flame. Tap its name.`;
+  return {Bold:`${n} is guarding everything.`,Gentle:`${n} is watching the birds.`,Cheeky:`${n} is planning something.`}[nature()]||`${n} is content on its hoard.`;
 }
 const put=(e,v)=>{if(e.textContent!==v)e.textContent=v};
 function ui(){
@@ -571,8 +598,9 @@ function ui(){
   put($('sub'),S.hatched?`${S.form==='wild'?'':FOODS[S.form][2]+' '}${S.form==='wild'?STAGE[i].n:STAGE[i].n.toLowerCase()}, day ${days()+1}`:'Tap it to warm it');
   const w=wishes();put($('bToday'),S.prize?'Today done':`Today ${w.filter(x=>x.d>=x.n).length}/3`);
   put($('bMute'),S.mute?'Muted':'Sound');$('bMute').setAttribute('aria-pressed',S.mute);
-  put($('msg'),G?(G.over?note:`${G.score} gems. Tap to flap.`):note||mood());
-  const c=$('cure');c.hidden=!!G||!!note||!(S.sick||S.stone);put(c,S.stone?'Rekindle':'Give medicine');
+  put($('msg'),G?(G.over?note:`${G.score} gems. Tap to flap.`):note||quiz?.t||mood());
+  const c=$('cure');c.hidden=!!G||!!note||!!quiz||!(S.sick||S.stone);put(c,S.stone?'Rekindle':'Give medicine');
+  [0,1].forEach(j=>{const b=$('q'+j),o=!G&&!note&&quiz?.o[j];b.hidden=!o;if(o){put(b,o[0]);b.onclick=()=>{quiz=null;o[1]();ui()}}});
   for(const[k]of BARS){const b=$('b-'+k),v=Math.round(S[k]);b.firstChild.style.width=v+'%';b.classList.toggle('low',v<30);b.setAttribute('aria-valuenow',v)}
   put($('a-sleep').lastChild,S.asleep?'Wake':'Sleep');
 }
@@ -584,16 +612,24 @@ $('bMute').onclick=()=>{if(!S)return;S.mute=!S.mute;tune([600]);acted()};
 $('bToday').onclick=()=>{if(!S)return;$('wishes').innerHTML=wishes().map(w=>`<div class="wish"><b>${w.t}</b>${w.d>=w.n?'Granted':w.d+' of '+w.n}<div class="bar"><i style="width:${w.d/w.n*100}%"></i></div></div>`).join('');
   $('streak').textContent=S.streak?`You have cared for it ${S.streak} day${S.streak>1?'s':''} in a row.`:'Care for it today to start a streak.';$('dToday').showModal()};
 $('bHoard').onclick=()=>{if(!S)return;const all=Object.keys(LOOT);$('hcount').textContent=`${all.filter(k=>S.hoard[k]).length} of ${all.length} treasures found, one for each day you grant its wishes.`;$('hoard').replaceChildren(...all.map(k=>{const d=document.createElement('div'),n=S.hoard[k];d.className=n?'':'no';d.append(icon(k),n?LOOT[k]+(n>1?` x${n}`:''):'Not found yet');return d}));$('dHoard').showModal()};
+function portrait(f){
+  const c=document.createElement('canvas'),P=look(f.form,f.wing);c.width=c.height=72;
+  g.clearRect(0,0,W,HH);dragon(Math.round(W/2+10),GY+3,STAGE[2],{sleep:0,wing:.78,eye:'open'},P,0);stampLayer(P,f.form+f.wing);
+  const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(lay,Math.round(W/2-14),GY-116,72,72,0,0,72,72);return c}
+$('bPass').onclick=()=>{
+  const o=S;S=egg();Object.assign(S,{old:o.id,mute:o.mute,hoard:o.hoard,best:o.best,streak:o.streak,cared:o.cared,wing:o.form,family:[{name:o.name,form:o.form,wing:o.wing,nature:(()=>{const s=S;S=o;const n=nature();S=s;return n})(),days:Math.floor(o.age/DAY)+1},...o.family].slice(0,30)});
+  px=tx=0;face=1;bits=[];quiz=null;sim();$('dWho').close();flash=1.4;burst('star',12);tune([392,523,659,784,659,784,1047],.16,'triangle');tell(`${o.name||'Your dragon'} joins the family. The egg is warm.`,7);acted()};
 function openWho(){
   if(!S||!ready||G||document.querySelector('dialog[open]'))return;
   $('namer').hidden=!S.hatched;$('nm').value=S.name;const i=stageOf(S.age),nx=STAGE[i+1],lead=Object.keys(S.diet).reduce((a,b)=>S.diet[b]>S.diet[a]?b:a);
   const left=nx?Math.ceil((nx.at-S.age)/H):0;
-  $('facts').innerHTML=(S.hatched?[['Breed',S.form!=='wild'?FOODS[S.form][2]:S.diet[lead]?'Leaning '+FOODS[lead][2]:'Undecided'],['Grows up',nx?`${nx.n} in ${left>48?Math.ceil(left/24)+' days':left+' hours'}`:'Fully grown'],['Best flight',S.best+' gems'],['Streak',S.streak+(S.streak===1?' day':' days')]]:[['Inside','Nobody knows yet']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-  $('reset').textContent='Start over with a new egg';$('reset').dataset.sure='';$('dWho').showModal();
+  $('facts').innerHTML=(S.hatched?[['Breed',S.form!=='wild'?FOODS[S.form][2]:S.diet[lead]?'Leaning '+FOODS[lead][2]:'Undecided'],['Grows up',nx?`${nx.n} in ${left>48?Math.ceil(left/24)+' days':left+' hours'}`:'Fully grown'],['Nature',nature()],...(S.family.length?[['Generation',S.family.length+1]]:[]),['Best flight',S.best+' gems'],['Streak',S.streak+(S.streak===1?' day':' days')]]:[['Inside','Nobody knows yet']]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('reset').textContent='Start over with a new egg';$('reset').dataset.sure='';$('pass').hidden=!(S.hatched&&i===3&&!S.stone);
+  $('fam').replaceChildren(...S.family.map(f=>{const d=document.createElement('div'),t=document.createElement('span'),b=document.createElement('b');b.textContent=f.name||'Unnamed';t.append(b,document.createElement('br'),`${FOODS[f.form]?.[2]||'Wild'}, ${f.nature.toLowerCase()}, ${f.days} days`);d.append(portrait(f),t);return d}));$('dWho').showModal();
 }
 $('who').onclick=openWho;
 $('namer').onsubmit=e=>{e.preventDefault();S.name=$('nm').value.trim();$('dWho').close();if(S.name)tell(`${S.name}. It likes that.`);acted()};
-$('reset').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to say goodbye to ${S.hatched?nm():'this egg'} forever`;return}const old=S.id,m=S.mute;S=egg();px=tx=0;face=1;S.old=old;S.mute=m;sim();note='';bits=[];$('dWho').close();acted()};
+$('reset').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to say goodbye to ${S.hatched?nm():'this egg'} forever`;return}const old=S.id,m=S.mute;S=egg();px=tx=0;face=1;S.old=old;S.mute=m;sim();note='';quiz=null;bits=[];$('dWho').close();acted()};
 addEventListener('visibilitychange',()=>{if(S&&ready){sim();local();ui();if(document.hidden)push()}});
 if(S){sim();ui()}
 connect();

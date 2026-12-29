@@ -93,8 +93,8 @@ for (const kind of ['west', 'lung', 'wyvern', 'hydra', 'drake', 'lind', 'sea', '
   it(`a ${kind} lives a whole life`, { save: { ...grown, kind, form: 'wild', seen: 0, age: 1000 } }, async g => {
     await landed(g);
     for (const [form, age] of [['fish', 1], ['meat', 4], ['berry', 14], ['chili', 30]]) {
-      await g.run(`S.form='${form}';S.age=${age}*DAY+9;S.asleep=false;S.energy=90;ui()`); await g.wait(4200);
-      await g.p.click('#a-fire'); await g.wait(1900); await g.run("play('eat',1,'fish')"); await g.wait(1100);
+      await g.run(`S.form='${form}';S.age=${age}*DAY+9;S.asleep=false;S.energy=90;ui()`); await g.wait(3000); await g.run('ult=null;evo=null'); await g.wait(200);
+      await g.p.click('#a-fire'); assert.equal(await g.run('!!ult'), true); await g.wait(6700); assert.equal(await g.run('!!ult'), false); await g.run("play('eat',1,'fish')"); await g.wait(1100);
       await g.run('S.asleep=true'); await g.wait(1200); await g.run('S.asleep=false');
     }
     assert.match(await g.p.textContent('#sub'), /Mythic Ember/);
@@ -103,6 +103,12 @@ for (const kind of ['west', 'lung', 'wyvern', 'hydra', 'drake', 'lind', 'sea', '
 it('dragons saved before there were kinds are still there', { save: { ...grown, kind: 3, bold: 0, hoard: { coin: 2 } } }, async g => {
   await landed(g); assert.match(await g.p.textContent('#sub'), /^Ember dragon, day 6/); assert.equal(await g.run('S.hoard.coin'), 2);
   assert.deepEqual(await g.run('[S.kind,S.soft]'), ['west', 3]);
+});
+it('idle tricks stop the moment you need it', { save: { ...grown, food: 40 } }, async g => {
+  await landed(g); await g.run('unleash(true)'); await g.wait(400); await g.p.click('#a-feed'); assert.equal(await g.p.isVisible('#foods'), true);
+});
+it('the big moves stay off when motion is turned down', { save: grown, reducedMotion: 'reduce' }, async g => {
+  await landed(g); await g.p.click('#a-fire'); await g.wait(500); assert.equal(await g.run('!!ult||quake>0'), false);
 });
 it('Left or right plays five rounds', { save: grown }, async g => {
   await landed(g); await g.p.click('#a-play'); await g.p.click('#gGuess');

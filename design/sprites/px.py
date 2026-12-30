@@ -6,13 +6,16 @@ from sklearn.cluster import KMeans
 import seg
 INK=(14,8,22)
 def lab(q): return np.asarray(Image.fromarray(q.clip(0,255).astype('u1').reshape(-1,1,3)).convert('LAB')).reshape(-1,3).astype(float)
-def cut(path,flip=False,box=None,holes=True):
-    im=Image.open(path).convert('RGB')
+def cut(path,flip=False,box=None,holes=True,erase=()):
+    raw=Image.open(path); al=np.asarray(raw.getchannel('A'))>127 if raw.mode=='RGBA' else None; im=raw.convert('RGB')
     if flip: im=im.transpose(0)
-    m=seg.mask(im)>.5; L,k=nd.label(m); s=nd.sum(m,L,range(1,k+1)); m=np.isin(L,[i+1 for i,v in enumerate(s) if v>.01*max(s)])
+    if flip and al is not None: al=al[:,::-1]
+    m=al.copy() if al is not None else seg.mask(im)>.5
+    for a,b,c,e in erase: h,w=m.shape; m[int(b*h):int(e*h),int((1-c if flip else a)*w):int((1-a if flip else c)*w)]=0
+    L,k=nd.label(m); s=nd.sum(m,L,range(1,k+1)); m=np.isin(L,[i+1 for i,v in enumerate(s) if v>.01*max(s)])
     a=np.asarray(im).astype(int); t=a.reshape(-1,3); e=np.concatenate([a[:8].reshape(-1,3),a[-8:].reshape(-1,3),a[:,:8].reshape(-1,3),a[:,-8:].reshape(-1,3)]); lo=e.min(1).min(); pale=((a.max(2)-a.min(2))<14)&(a.min(2)>max(150,np.percentile(e,3)-8)) # see-through gaps the model missed
     G,n=nd.label(nd.binary_opening(pale&m,iterations=2)); z=nd.sum(G>0,G,range(1,n+1)); flat=nd.standard_deviation(a.mean(2),G,range(1,n+1)) if n else []
-    if holes: m&=~nd.binary_dilation(np.isin(G,[i+1 for i,v in enumerate(z) if v>220 and flat[i]<9]),iterations=3)
+    if holes and al is None: m&=~nd.binary_dilation(np.isin(G,[i+1 for i,v in enumerate(z) if v>220 and flat[i]<9]),iterations=3)
     if box: 
         w,h=im.size; b=np.zeros_like(m); b[int(box[1]*h):int(box[3]*h),int(box[0]*w):int(box[2]*w)]=1; m&=b
     return im,m

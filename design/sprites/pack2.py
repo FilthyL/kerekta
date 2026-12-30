@@ -27,15 +27,19 @@ def pk(G):
         b.append(int(f[i])|(n-1)<<5); i+=n
     return base64.b64encode(bytes(b)).decode()
 def job(a):
+    import hashlib,pickle; k='pc/s'+hashlib.md5((repr(a)+str(os.path.getmtime(a[1]['src']))+open('px.py').read()+open('pack2.py').read()).encode()).hexdigest()
+    if os.path.exists(k): return pickle.load(open(k,'rb'))
+    r=_job(a); pickle.dump(r,open(k,'wb')); return r
+def _job(a):
     n,d=a
     try:
-        k=n.rstrip('0123456789zfh'); im,m=px.cut(d['src'],d.get('flip',0),d.get('box'),d.get('holes',1)); G,p=px.sprite(im,m,d['H'],d.get('K',28),**d.get('tone',{}))
+        k=n.rstrip('0123456789zfh'); im,m=px.cut(d['src'],d.get('flip',0),d.get('box'),d.get('holes',1),d.get('erase',())); yy,xx=np.where(m); hh=min(d['H'],int(d.get('maxW',128)*(yy.max()-yy.min())/(xx.max()-xx.min()))); G,p=px.sprite(im,m,hh,d.get('K',28),**d.get('tone',{}))
         ys,xs=np.where(m); w,h=im.size; f=lambda L:[[round(((1-x if d.get('flip') else x)*w-xs.min())/(xs.max()+1-xs.min())*(G.shape[1]-2)+1),round((y*h-ys.min())/(ys.max()+1-ys.min())*(G.shape[0]-2)+1)] for x,y in L]
         c=cls(p[:-1],k)+[0]; return n,dict(c=''.join(map(str,c)),w=G.shape[1],h=G.shape[0],m=f(d.get('mouths',[])),e=f(d.get('eyes',[])),p=[hx(p)]+[hx(tint(p,c,e)) for e in RAMP],d=pk(G)),G,p,c
     except Exception as e: import traceback; traceback.print_exc(); return n,None,0,0,0
 if __name__=='__main__':
     J=json.load(open('sprites.json')); 
-    with Pool(2) as q: R=q.map(job,J.items(),1)
+    with Pool(3) as q: R=q.map(job,J.items(),1)
     O={n:r for n,r,*_ in R if r}; open(sys.argv[1],'w').write('// The dragons, painted and then snapped to pixels. Made by design/sprites/pack.py\nwindow.ART='+json.dumps(O,separators=(',',':'))+';\n'); print(len(O),'sprites',os.path.getsize(sys.argv[1])//1024,'KB')
     if len(sys.argv)>2:
         from PIL import Image

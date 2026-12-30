@@ -2,6 +2,10 @@ import numpy as np,onnxruntime as O
 from PIL import Image
 o=O.SessionOptions();o.intra_op_num_threads=2;_s={}
 def mask(im,m='isnet-general-use'):
+    import hashlib,os; k='pc/m'+hashlib.md5(im.tobytes()).hexdigest()+'.npy' # mcache
+    if os.path.exists(k): return np.load(k)
+    r=_mask(im,m); np.save(k,r.astype('f2')); return r
+def _mask(im,m):
     s=_s.setdefault(m,O.InferenceSession(f'seg/{m}.onnx',o,providers=['CPUExecutionProvider']))
     a=np.asarray(im.convert('RGB').resize((1024,1024),Image.LANCZOS)).astype('f4')/255
     a=(a-(.5 if m=='isnet-general-use' else np.array([.485,.456,.406],'f4')))

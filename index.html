@@ -192,7 +192,7 @@ const FORMS={
  hydra:[['Lonely hydra','One head. It wants company'],['Quarrel','Two heads, no agreement'],['Council','Three heads, and a majority'],['Riot','Six heads, all talking'],['Ninefold','Nine heads, one mind']],
  drake:[['Pebbleback','A few bumps'],['Boulderback','Plates of stone'],['Siegeback','Nothing gets past it'],['Crystalback','A mountain of crystal on its back'],['Walking volcano','The mountain woke up']],
  lind:[['Noodle','Mostly tail'],['Burrower','It found its arms'],['Ironcoil','Hard as an anvil'],['Fourhand','Four arms and a crest of blades'],['Worldcoil','So long it circles the world']],
- sea:[['Tadling','Splashes a lot'],['Finling','Fins at last'],['Tidecoil','The tide listens to it'],['Abyssal','Its own light for the deep'],['Tide emperor','Coral crown, and the jewels of ebb and flood']],
+ sea:[['Tadling','Splashes a lot'],['Finling','Fins at last'],['Wavecoil','The tide listens to it'],['Abyssal','Its own light for the deep'],['Sea emperor','Coral crown, and the jewels of ebb and flood']],
  feather:[['Fluffling','More fluff than flight'],['Plumeling','First real feathers'],['Skyplume','The wind knows its name'],['Sunfeather','Four bright wings'],['Dawnbringer','Six wings, and the sun behind it']]};
 // who they are: temper, what they love, the gift only they have, their voice and their habit
 const SOUL={
@@ -660,10 +660,10 @@ function crown(x,y,st,o,P,t,B){ // the great shape that stands behind a final fo
 }
 const i16=q=>62+Math.sin(q*2)*4;
 function dragon(x,y,st,o,P,t){
+  if(P.body==='lung'&&st.i===3&&(o.sleep||0)<.5){const C=[[-50,-6,9],[-34,-10,12],[-14,-7,14],[8,-9,13],[27,-7,11],[42,-5,7]].map(([a,b,c],i)=>[x+a*st.s+(calm?0:Math.sin((t||0)*1.6+i)*2),y+b*st.s,c]);dots(C.map(([a,b,c])=>[a,b+2,c]),'#a9bfe0');dots(C.map(([a,b,c])=>[a,b-1,c-1]),'#ffffff')}
   mouths.length=0;if(body(x,y,st,o,P,t))return;
   const B=P.body||'west',q=calm?0:t||0,orbs=front=>{if(st.i<4||st.mini||o.sleep>.5||P.k==null||B==='lung'||B==='sea')return;for(let i=0;i<3;i++){const a=q*1.1+i*2.094;if(Math.sin(a)>0!==front)continue;const X=x+Math.cos(a)*66,Y=y-58+Math.sin(a)*15;dots([[X,Y,4.6]],P.f[2]);dots([[X,Y,3.2]],P.f[1]);dots([[X+.6,Y-.8,1.4]],P.f[0])}};
   if(!st.mini)crown(x,y,st,o,P,t,B);
-  if(B==='lung'&&st.i===3&&(o.sleep||0)<.5)[[-46,-8,9],[-30,-3,11],[-10,-2,12],[12,-4,11],[30,-9,8]].forEach(([a,b,c],i)=>{const m=calm?0:Math.sin((t||0)*1.6+i)*2;dots([[x+a*st.s+m,y+b*st.s,c]],P.l);dots([[x+a*st.s+m+1,y+b*st.s-2,c*.72]],'#ffffff')});
   orbs(false);
   if(B==='west')western(x,y,st,o,P,t);
   else if(B==='wyvern')wyvern(x,y,st,o,P,t);

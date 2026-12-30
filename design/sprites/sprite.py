@@ -7,7 +7,7 @@ INK=(30,12,36)
 def cut(path):
     im=Image.open(path).convert('RGB'); a=np.asarray(im).astype(float); mx,mn=a.max(2),a.min(2)
     bgc=np.median(np.concatenate([a[:6].reshape(-1,3),a[-6:].reshape(-1,3)]),0); near=(np.abs(a-bgc).max(2)<30)|((mx-mn<26)&(mn>165))
-    lab,n=nd.label(near); edge=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))-{0}; sz=nd.sum(near,lab,range(n+1)); hole=[i for i in range(1,n+1) if i in edge or (sz[i]>500 and np.abs(a[lab==i].mean(0)-bgc).max()<9)]
+    lab,n=nd.label(near); edge=set(np.unique(np.concatenate([lab[0],lab[-1],lab[:,0],lab[:,-1]])))-{0}; sz=nd.sum(near,lab,range(n+1)); hole=[i for i in range(1,n+1) if i in edge or (sz[i]>500 and np.abs(a[lab==i].mean(0)-bgc).max()<(7 if 'lung0' in path else 20 if '3_' in path or '4_' in path else 9.5))]
     m=~np.isin(lab,hole); m=nd.binary_opening(m,iterations=2); L,k=nd.label(m); s=nd.sum(m,L,range(1,k+1)); m=np.isin(L,[i+1 for i,v in enumerate(s) if v>.012*max(s)]); return im,m
 def sprite(path,H,K=22,box=None):
     im,m=cut(path); m2=nd.binary_erosion(m,iterations=2); ys,xs=np.where(m2); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; c=(y1-y0)/H; W=int(np.ceil((x1-x0)/c)); a=np.asarray(ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.12)).enhance(1.18)).astype(float)

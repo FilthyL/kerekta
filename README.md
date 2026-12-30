@@ -58,7 +58,7 @@ Your dragon lives on the phone or browser where you hatched it. There's no accou
 
 ## For developers
 
-The game is one file, `index.html`, in plain HTML, CSS and JavaScript. No framework and no build step. All the game's art is drawn by code and all the sound is made by code.
+The game is one file, `index.html`, in plain HTML, CSS and JavaScript. No framework and no build step. The places, effects and sound are made by code. The dragons are painted sprites in `art.js`; [design/sprites](design/sprites) shows how they are made.
 
 ```sh
 npm run serve      # http://localhost:8080
@@ -90,4 +90,4 @@ The key in `tools/pocket-dragon.keystore` is public on purpose. It only gives ev
 
 ## Credits
 
-The dragons, places, logo and sounds were made for Pocket Dragon with the help of Claude, an AI. The lettering is [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) and [Nunito](https://github.com/googlefonts/nunito), both under the [Open Font License](fonts/OFL.txt).
+The dragons, places, logo and sounds were made for Pocket Dragon with the help of Claude, an AI. The dragons were painted with Stable Diffusion XL 1.0 and turned into pixel art. The lettering is [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) and [Nunito](https://github.com/googlefonts/nunito), both under the [Open Font License](fonts/OFL.txt).

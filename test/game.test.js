@@ -131,6 +131,9 @@ it('every kind has its own loves, gift, voice, forms and move', { save: grown },
   assert.deepEqual(odd, []);
   for (const x of ['SOUL[k].gift', 'SOUL[k].is', 'SOUL[k].cry.join()', 'MOVE[k]']) assert.equal(await g.run(`new Set(Object.keys(KIND).map(k=>${x})).size`), 8, x);
 });
+it('every form of every kind has its painting', { save: grown }, async g => {
+  assert.deepEqual(await g.run(`Object.keys(KIND).flatMap(k=>FORMS[k].flatMap((_,i)=>['','z','f',...(i?['h']:[])].map(s=>k+i+s))).filter(id=>!cel(id,look('chili','','west')))`), []);
+});
 it('Left or right plays five rounds', { save: grown }, async g => {
   await landed(g); await g.p.click('#a-play'); await g.p.click('#gGuess');
   for (let i = 0; i < 5; i++) { assert.match(await g.says(), new RegExp(`Round ${i + 1}`)); await g.p.click('#q0'); await g.wait(1500); }

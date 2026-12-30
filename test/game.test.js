@@ -22,7 +22,7 @@ it('an egg hatches, takes a name and is there next time', {}, async g => {
   await g.p.fill('#nm', 'Vex'); await g.p.click('#namer .go');
   await g.p.reload(); await g.wait(500);
   assert.equal(await g.p.textContent('#name'), 'Vex');
-  assert.match(await g.p.textContent('#sub'), /Gate koi, day 1/);
+  assert.match(await g.p.textContent('#sub'), /Gate koi, day\s1/);
 });
 it('it is flying when you open the app, then lands and greets you', { save: { ...grown, last: noon - 9 * HOUR } }, async g => {
   await g.wait(500);
@@ -101,7 +101,7 @@ for (const kind of ['west', 'lung', 'wyvern', 'hydra', 'drake', 'lind', 'sea', '
     await g.p.click('#bHoard'); assert.equal(await g.p.locator('#book canvas').count(), 8);
   });
 it('dragons saved before there were kinds are still there', { save: { ...grown, kind: 3, bold: 0, hoard: { coin: 2 } } }, async g => {
-  await landed(g); assert.match(await g.p.textContent('#sub'), /^Ember stormwing, day 6/); assert.equal(await g.run('S.hoard.coin'), 2);
+  await landed(g); assert.match(await g.p.textContent('#sub'), /^Ember stormwing, day\s6/); assert.equal(await g.run('S.hoard.coin'), 2);
   assert.deepEqual(await g.run('[S.kind,S.soft]'), ['west', 3]);
 });
 it('idle tricks stop the moment you need it', { save: { ...grown, food: 40 } }, async g => {

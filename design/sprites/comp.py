@@ -4,6 +4,10 @@ from PIL import Image,ImageDraw,ImageFilter,ImageChops
 import px
 S=1024; BG=(244,244,244)
 def cutout(f,flip=False):
+    import os,hashlib; k='cache/'+hashlib.md5((f+str(flip)+str(os.path.getmtime(f))).encode()).hexdigest()+'.png'
+    if os.path.exists(k): return Image.open(k).convert('RGBA')
+    o=_cut(f,flip); o.save(k); return o
+def _cut(f,flip=False):
     im,m=px.cut(f); im=im.convert('RGBA'); im.putalpha(Image.fromarray((m*255).astype('u1')).filter(ImageFilter.GaussianBlur(.8)))
     if flip: im=im.transpose(0)
     return im.resize((S,S),Image.LANCZOS)

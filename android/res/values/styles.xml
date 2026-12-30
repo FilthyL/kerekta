@@ -1,5 +1,5 @@
 <resources>
-  <color name="coral">#ee4b35</color>
+  <color name="logo">#170407</color>
   <style name="App" parent="android:Theme.Material.NoActionBar">
     <item name="android:windowBackground">#ee4b35</item>
     <item name="android:statusBarColor">#2a0b22</item>

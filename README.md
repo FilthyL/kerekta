@@ -1,3 +1,5 @@
+<p align="center"><img src="icons/icon-192.png" alt="The Pocket Dragon logo: a dragon staring straight at you" width="112"></p>
+
 <p align="center">
   <img src="docs/banner.png" alt="Pocket Dragon. Raise it. Pet it. Fly it to the moon." width="100%">
 </p>
@@ -56,13 +58,14 @@ Your dragon lives on the phone or browser where you hatched it. There's no accou
 
 ## For developers
 
-The game is one file, `index.html`, in plain HTML, CSS and JavaScript. No framework and no build step. All the art is drawn by code and all the sound is made by code.
+The game is one file, `index.html`, in plain HTML, CSS and JavaScript. No framework and no build step. All the game's art is drawn by code and all the sound is made by code.
 
 ```sh
 npm run serve      # http://localhost:8080
 npm install && npx playwright install chromium
 npm test           # plays the game in a real browser
-npm run pictures   # redraws the logo, banner and screenshots
+npm run pictures   # redraws the banner and screenshots
+npm run logo       # sculpts and renders the logo in Blender
 ```
 
 | To change | Look for, in `index.html` |
@@ -76,6 +79,7 @@ npm run pictures   # redraws the logo, banner and screenshots
 | Places and what's hidden there | `PLACE`, `scene`, `alive` |
 | The little choices | `MOMENTS` |
 | How the dragon is drawn | `western`, `serpent`, `quad`, `wyvern`, `head` |
+| The logo | `tools/blender/head.py` (its own file) |
 | The smash game | `build`, `strike`, `sieging` |
 
 `android/` holds the Android wrapper and `test/device.sh` the emulator check. Every push runs the tests, builds the app and hatches a dragon on an emulator. A push to `main` also publishes the website and the APK.

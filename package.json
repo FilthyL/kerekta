@@ -8,6 +8,7 @@
     "serve": "python3 -m http.server 8080",
     "test": "QUICK=1 node --test --test-reporter=spec test/game.test.js",
     "pictures": "node tools/pictures.js",
+    "logo": "bash tools/blender/logo.sh",
     "site": "bash tools/site.sh"
   },
   "devDependencies": {

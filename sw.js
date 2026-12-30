@@ -1,6 +1,6 @@
 // Network first, so updates arrive at once; the cache keeps the dragon reachable offline.
 const CACHE = 'pocket-dragon-1';
-const FILES = ['./', 'manifest.webmanifest', 'fonts/nunito-600.woff2', 'fonts/nunito-800.woff2', 'fonts/pixelify-700.woff2', 'icons/icon-192.png', 'icons/icon-512.png'];
+const FILES = ['./', 'art.js', 'manifest.webmanifest', 'fonts/nunito-600.woff2', 'fonts/nunito-800.woff2', 'fonts/pixelify-700.woff2', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
